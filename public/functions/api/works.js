@@ -13,7 +13,7 @@ export async function onRequestGet({ env }) {
   if (!env.DB) return json({ error: 'データベース未設定' }, 500);
   // 視聴者に必要な項目だけSELECTする（作品ID・並び順・公開状態などの管理用項目は返さない）
   const { results } = await env.DB.prepare(
-    `SELECT title, category, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y
+    `SELECT title, category, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, start_sec, end_sec
      FROM works WHERE is_published = 1 ORDER BY sort_order ASC, id DESC`,
   ).all();
   return json({ works: results || [] });
