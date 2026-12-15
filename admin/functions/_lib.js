@@ -121,12 +121,14 @@ export function validateWork(body) {
   if (!title) throw new Error('タイトルを入力してください');
   if (title.length > 200) throw new Error('タイトルが長すぎます（200文字まで）');
   const category = String(body.category ?? '').trim().slice(0, 50);
+  const maker = String(body.maker ?? '').trim().slice(0, 50);
   const sourceId = String(body.source_id ?? '').trim().slice(0, 100);
   if (/[<>\s]/.test(sourceId)) throw new Error('作品IDに使えない文字が含まれています');
 
   const work = {
     title,
     category,
+    maker,
     source_id: sourceId,
     embed_url: cleanEmbedUrl(body.embed_url),
     video_url: cleanUrl(body.video_url, '動画URL'),
@@ -149,7 +151,7 @@ export function validateWork(body) {
 }
 
 export const WORK_COLUMNS =
-  'id, title, category, source_id, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, start_sec, end_sec, sort_order, is_published, created_at, updated_at';
+  'id, title, category, maker, source_id, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, start_sec, end_sec, sort_order, is_published, created_at, updated_at';
 
 // 視聴者へ返す項目だけに絞る（管理用項目は返さない）
 export function publicWork(row) {
@@ -157,6 +159,7 @@ export function publicWork(row) {
     id: row.id,
     title: row.title,
     category: row.category,
+    maker: row.maker || '',
     embed_url: row.embed_url,
     video_url: row.video_url,
     product_url: row.product_url,
