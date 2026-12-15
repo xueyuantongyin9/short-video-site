@@ -37,6 +37,14 @@
   #sample-banner { position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 14px; right: 14px; z-index: 20; background: rgba(180,120,0,.92); color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
   #sample-banner[hidden] { display: none; }
 
+  /* PC用 前へ/次へ */
+  #pc-nav { display: none; }
+  @media (min-width: 900px) {
+    #pc-nav { display: flex; flex-direction: column; gap: 12px; position: fixed; right: 28px; top: 50%; transform: translateY(-50%); z-index: 30; }
+    #pc-nav button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(20,20,20,.65); color: #fff; font-size: 22px; }
+    #pc-nav button:hover { background: rgba(60,60,60,.85); }
+  }
+
   /* 検索・カテゴリ */
   #filter-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: rgba(18,18,18,.97); padding: calc(16px + env(safe-area-inset-top)) 16px 18px; }
   #filter-panel[hidden] { display: none; }
@@ -121,6 +129,7 @@
 </section>
 
 <main id="feed" aria-label="作品フィード"></main>
+<div id="pc-nav"><button type="button" id="pc-prev" aria-label="前へ">↑</button><button type="button" id="pc-next" aria-label="次へ">↓</button></div>
 
 <section id="about-panel" hidden aria-label="サイトについて">
   <div class="about-inner">
@@ -204,7 +213,7 @@ function workCard(work) {
     section.appendChild(el('div', 'hint', soundOn ? '音声ON（タップでOFF）' : 'タップで音声ON'));
   } else if (work.embed_url) {
     const iframe = document.createElement('iframe');
-    iframe.src = work.embed_url;
+    iframe.dataset.src = work.embed_url;
     iframe.title = work.title;
     iframe.loading = 'lazy';
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
@@ -300,6 +309,14 @@ const observer = new IntersectionObserver((entries) => {
   }
 }, { root: feed, threshold: [0, 0.6, 1] });
 
+const embedObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const iframe = entry.target.querySelector('iframe[data-src]');
+    if (iframe) { iframe.src = iframe.dataset.src; delete iframe.dataset.src; }
+  }
+}, { root: document.getElementById('feed'), rootMargin: '100% 0px' });
+
 function render() {
   const works = allWorks.filter((w) =>
     (!activeCategory || w.category === activeCategory) &&
@@ -323,9 +340,28 @@ function render() {
     const card = workCard(work);
     feed.appendChild(card);
     observer.observe(card);
+    embedObserver.observe(card);
   }
   feed.scrollTop = 0;
 }
+
+function goPage(delta) {
+  const page = Math.round(feed.scrollTop / feed.clientHeight) + delta;
+  feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' });
+}
+document.getElementById('pc-prev').addEventListener('click', () => goPage(-1));
+document.getElementById('pc-next').addEventListener('click', () => goPage(1));
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goPage(1); }
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goPage(-1); }
+});
+let wheelLock = false;
+feed.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) < 24 || wheelLock) return;
+  wheelLock = true;
+  goPage(e.deltaY > 0 ? 1 : -1);
+  setTimeout(() => { wheelLock = false; }, 650);
+}, { passive: true });
 
 function renderCategories() {
   const list = document.getElementById('category-list');
