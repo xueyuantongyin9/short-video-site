@@ -367,7 +367,7 @@ document.getElementById('home-logo').addEventListener('click', () => {
   activeCategory = ''; activeMaker = ''; searchText = '';
   const input = document.getElementById('search-input'); if (input) input.value = '';
   renderCategories(); render();
-  feed.scrollTo({ top: 0, behavior: 'smooth' });
+  requestAnimationFrame(() => { feed.scrollTop = 0; });
 });
 function goPage(delta) {
   const page = Math.round(feed.scrollTop / feed.clientHeight) + delta;
