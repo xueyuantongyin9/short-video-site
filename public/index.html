@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>タテヌキ｜縦型ショートで作品を探す</title>
-<meta name="description" content="縦型ショート動画で作品を探せるサイト。公式サンプルと公式ページへのリンクを掲載しています。">
+<meta name="description" content="タテヌキは、18歳以上向け作品の公式サンプルを縦型ショート動画形式で紹介するサイトです。気になる作品は公式ページへのリンクから確認できます。">
 <meta name="rating" content="adult">
+<link rel="canonical" href="https://tatenuki.pages.dev/">
+<link rel="icon" type="image/webp" href="/icon.webp">
 <meta property="og:title" content="タテヌキ｜縦型ショートで作品を探す">
-<meta property="og:description" content="縦型ショート動画で作品を探せるサイト。">
+<meta property="og:description" content="18歳以上向け作品の公式サンプルを、縦型ショート動画でサクッと探せるサイト。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://tatenuki.pages.dev/">
+<meta property="og:image" content="https://tatenuki.pages.dev/logo.webp">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif; }
@@ -18,6 +22,7 @@
   #age-gate { position: fixed; inset: 0; z-index: 50; background: #111; display: flex; align-items: center; justify-content: center; padding: 24px; }
   #age-gate[hidden] { display: none; }
   .gate-box { max-width: 420px; text-align: center; }
+  .gate-box .gate-logo { width: 180px; height: 180px; object-fit: cover; border-radius: 24px; margin-bottom: 16px; }
   .gate-box h1 { font-size: 28px; margin-bottom: 12px; }
   .gate-box p { color: #ccc; line-height: 1.7; margin-bottom: 24px; font-size: 15px; }
   .gate-box .enter { display: block; width: 100%; padding: 16px; border: 0; border-radius: 12px; background: #e60023; color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 12px; }
@@ -25,7 +30,8 @@
 
   /* 上部バー */
   #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: linear-gradient(rgba(0,0,0,.65), transparent); }
-  #topbar .logo { font-weight: 800; font-size: 18px; letter-spacing: .04em; }
+  #topbar .logo { font-weight: 800; font-size: 18px; letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+  #topbar .logo img { width: 34px; height: 34px; object-fit: cover; border-radius: 9px; }
   #topbar .spacer { flex: 1; }
   #topbar button { border: 1px solid rgba(255,255,255,.4); background: rgba(0,0,0,.45); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
   #sample-banner { position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 14px; right: 14px; z-index: 20; background: rgba(180,120,0,.92); color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
@@ -57,22 +63,33 @@
   .work .cta.disabled { background: #444; color: #bbb; pointer-events: none; }
   .work .hint { position: absolute; right: 14px; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
   #empty { height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: #ccc; line-height: 1.8; }
+
+  /* サイトについて */
+  #about-panel { position: fixed; inset: 0; z-index: 40; background: rgba(10,10,10,.98); overflow-y: auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
+  #about-panel[hidden] { display: none; }
+  #about-panel .about-inner { max-width: 560px; margin: 0 auto; line-height: 1.8; color: #ddd; font-size: 15px; }
+  #about-panel img { width: 160px; height: 160px; object-fit: cover; border-radius: 20px; display: block; margin: 0 auto 16px; }
+  #about-panel h2 { color: #fff; font-size: 20px; margin: 22px 0 8px; }
+  #about-panel a { color: #6db3f2; }
+  #about-close { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; margin-top: 26px; }
 </style>
 </head>
 <body>
 
 <div id="age-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
   <div class="gate-box">
+    <img class="gate-logo" src="/logo.webp" alt="タテヌキ">
     <h1 id="gate-title">タテヌキ</h1>
-    <p>このサイトは18歳以上向けの内容を含みます。<br>あなたは18歳以上ですか？</p>
+    <p>18歳以上向け作品の公式サンプルを、縦型ショート動画で紹介するサイトです。<br>このサイトは18歳以上向けの内容を含みます。あなたは18歳以上ですか？</p>
     <button class="enter" id="gate-enter" type="button">18歳以上です。入る</button>
     <button class="leave" id="gate-leave" type="button">18歳未満です。退出する</button>
   </div>
 </div>
 
 <header id="topbar">
-  <div class="logo">タテヌキ</div>
+  <div class="logo"><img src="/icon.webp" alt="">タテヌキ</div>
   <div class="spacer"></div>
+  <button id="about-open" type="button">サイトについて</button>
   <button id="filter-open" type="button">探す</button>
 </header>
 <div id="sample-banner" hidden></div>
@@ -84,6 +101,23 @@
 </section>
 
 <main id="feed" aria-label="作品フィード"></main>
+
+<section id="about-panel" hidden aria-label="サイトについて">
+  <div class="about-inner">
+    <img src="/logo.webp" alt="タテヌキ">
+    <h2>タテヌキについて</h2>
+    <p>タテヌキは、18歳以上向け作品の公式サンプル映像を、スマホで見やすい縦型ショート動画形式で紹介するサイトです。スクロールするだけで作品の雰囲気をチェックでき、気になった作品は公式ページへのリンクから詳細を確認できます。</p>
+    <h2>掲載について</h2>
+    <p>掲載している映像は、各メーカー・配信サービスが公式に提供するサンプル素材のみです。ユーザー投稿の受け付けは行っていません。作品紹介には広告（PR）表記を行い、リンク先で購入された場合に当サイトへ紹介料が発生することがあります。</p>
+    <h2>年齢制限</h2>
+    <p>当サイトは18歳以上の方を対象としています。18歳未満の方はご利用いただけません。</p>
+    <h2>プライバシー</h2>
+    <p>当サイトは、年齢確認の状態などをブラウザ内に保存する場合があります。個人を特定する情報の入力を求めることはありません。</p>
+    <h2>お問い合わせ</h2>
+    <p>掲載内容に関するお問い合わせは、X（<a href="https://x.com/tatenuki_jp" target="_blank" rel="noopener">@tatenuki_jp</a>）までお願いします。</p>
+    <button id="about-close" type="button">閉じる</button>
+  </div>
+</section>
 
 <script>
 'use strict';
@@ -246,6 +280,11 @@ document.getElementById('gate-leave').addEventListener('click', () => {
     el('p', '', '18歳未満の方はご利用いただけません。タブを閉じてください。'),
   );
 });
+
+// サイトについて
+const aboutPanel = document.getElementById('about-panel');
+document.getElementById('about-open').addEventListener('click', () => { aboutPanel.hidden = false; });
+document.getElementById('about-close').addEventListener('click', () => { aboutPanel.hidden = true; });
 
 // 検索・カテゴリ
 const panel = document.getElementById('filter-panel');
