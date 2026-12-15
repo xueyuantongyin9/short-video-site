@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://tatenuki.pages.dev/logo.webp">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif; }
+  html, body { margin: 0; background: #000; color: #fff; font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; overflow: hidden; position: fixed; inset: 0; }
   button { font: inherit; cursor: pointer; }
 
   /* 年齢確認ゲート */
@@ -58,7 +58,7 @@
   /* 縦型フィード */
   #feed { height: var(--app-height, 100svh); overflow: hidden; position: relative; }
   #track { height: 100%; display: flex; flex-direction: column; transition: transform .35s ease; will-change: transform; }
-  #track > * { flex: 0 0 100%; height: 100%; }
+  #track > * { flex: 0 0 100%; height: 100%; min-height: 0; }
   #feed::-webkit-scrollbar { display: none; }
   .work { position: relative; height: var(--app-height, 100svh); scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
   .work video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -168,7 +168,8 @@ let soundOn = false;
 const feed = document.getElementById('feed');
 const setAppHeight = () => document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
 setAppHeight();
-window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 300));
+window.addEventListener('orientationchange', () => setTimeout(() => { setAppHeight(); goTo(pageIndex, false); }, 300));
+window.addEventListener('resize', () => { setAppHeight(); goTo(pageIndex, false); });
 let pageIndex = 0;
 const track = () => document.getElementById('track');
 const pageCount = () => track() ? track().children.length : 0;
@@ -176,10 +177,10 @@ function goTo(i, animate = true) {
   const t = track(); if (!t) return;
   pageIndex = Math.max(0, Math.min(i, pageCount() - 1));
   t.style.transition = animate ? 'transform .35s ease' : 'none';
-  t.style.transform = `translateY(${-pageIndex * feed.clientHeight}px)`;
+  t.style.transform = `translateY(${-pageIndex * 100}%)`;
 }
 function dragStart(e, elx) { elx.setPointerCapture(e.pointerId); return e.clientY; }
-function dragMove(dy) { const t = track(); if (!t) return; t.style.transition = 'none'; t.style.transform = `translateY(${-pageIndex * feed.clientHeight + dy}px)`; }
+function dragMove(dy) { const t = track(); if (!t) return; t.style.transition = 'none'; t.style.transform = `translateY(calc(${-pageIndex * 100}% + ${dy}px))`; }
 function dragEnd(dy) { goTo(pageIndex + (Math.abs(dy) > 60 ? (dy < 0 ? 1 : -1) : 0)); }
 const banner = document.getElementById('sample-banner');
 
