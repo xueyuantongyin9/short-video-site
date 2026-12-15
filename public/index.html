@@ -56,12 +56,12 @@
   #filter-close { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; }
 
   /* 縦型フィード */
-  #feed { height: 100svh; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #feed { height: var(--app-height, 100svh); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   #feed::-webkit-scrollbar { display: none; }
-  .work { position: relative; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
+  .work { position: relative; height: var(--app-height, 100svh); scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
   .work video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   /* 埋め込みは規約配慮で切り抜かず16:9全面表示（上下中央） */
-  .work iframe { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); width: min(100%, calc((100svh - 320px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; background: #000; }
+  .work iframe { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); width: min(100%, calc((var(--app-height, 100svh) - 320px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; background: #000; }
   .work video { object-fit: cover; }
   .work .thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
   .work .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(transparent, rgba(0,0,0,.9)); pointer-events: none; }
@@ -81,13 +81,13 @@
   .work .rail button.on { color: #fe2c55; }
   .work .rail .rail-label { display: block; font-size: 10px; margin-top: 2px; }
   .work .hint { position: absolute; right: 14px; z-index: 3; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
-  .intro { cursor: grab; user-select: none; position: relative; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
+  .intro { cursor: grab; user-select: none; position: relative; height: var(--app-height, 100svh); scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
   .intro img { width: 150px; height: 150px; object-fit: cover; border-radius: 28px; }
   .intro h2 { font-size: 24px; line-height: 1.5; }
   .intro p { color: #ccc; line-height: 1.8; font-size: 15px; }
   .intro .swipe-hint { color: #fff; font-weight: 800; animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  #empty { height: 100svh; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: #ccc; line-height: 1.8; }
+  #empty { height: var(--app-height, 100svh); display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: #ccc; line-height: 1.8; }
 
   /* サイトについて */
   #about-panel { position: fixed; inset: 0; z-index: 40; background: rgba(10,10,10,.98); overflow-y: auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
@@ -164,6 +164,9 @@ let searchText = '';
 let soundOn = false;
 
 const feed = document.getElementById('feed');
+const setAppHeight = () => document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+setAppHeight();
+window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 300));
 const banner = document.getElementById('sample-banner');
 
 function el(tag, className, text) {
