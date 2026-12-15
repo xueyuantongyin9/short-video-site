@@ -108,6 +108,12 @@ function cleanInt(value, min, max, fallback) {
   return Math.min(max, Math.max(min, n));
 }
 
+function cleanSec(value) {
+  const n = Number.parseFloat(value);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(86400, Math.round(n * 10) / 10);
+}
+
 // 作品入力の検証。問題があれば Error を投げる（メッセージはそのまま管理画面に出せる日本語）。
 export function validateWork(body) {
   if (!body || typeof body !== 'object') throw new Error('入力が正しくありません');
@@ -128,9 +134,14 @@ export function validateWork(body) {
     thumbnail_url: cleanUrl(body.thumbnail_url, 'サムネイルURL'),
     crop_x: cleanInt(body.crop_x, 0, 100, 50),
     crop_y: cleanInt(body.crop_y, 0, 100, 50),
+    start_sec: cleanSec(body.start_sec),
+    end_sec: cleanSec(body.end_sec),
     sort_order: cleanInt(body.sort_order, -100000, 100000, 0),
     is_published: body.is_published === true || body.is_published === 1 || body.is_published === '1' ? 1 : 0,
   };
+  if (work.end_sec > 0 && work.end_sec <= work.start_sec) {
+    throw new Error('終了秒は開始秒より大きくしてください（0で最後まで）');
+  }
   if (!work.embed_url && !work.video_url) {
     throw new Error('公式埋め込みURLか動画URLのどちらかが必要です');
   }
@@ -138,7 +149,7 @@ export function validateWork(body) {
 }
 
 export const WORK_COLUMNS =
-  'id, title, category, source_id, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, sort_order, is_published, created_at, updated_at';
+  'id, title, category, source_id, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, start_sec, end_sec, sort_order, is_published, created_at, updated_at';
 
 // 視聴者へ返す項目だけに絞る（管理用項目は返さない）
 export function publicWork(row) {
@@ -152,5 +163,7 @@ export function publicWork(row) {
     thumbnail_url: row.thumbnail_url,
     crop_x: row.crop_x,
     crop_y: row.crop_y,
+    start_sec: row.start_sec ?? 0,
+    end_sec: row.end_sec ?? 0,
   };
 }
