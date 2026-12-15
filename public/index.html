@@ -76,9 +76,9 @@
   .work .swipe-layer { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; user-select: none; }
   .work .swipe-layer.pass { pointer-events: none; }
   /* 右側アクションレール（いいね・保存） */
-  .work .rail { position: absolute; right: 12px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 14px; }
-  .work .rail button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(20,20,20,.55); color: #fff; font-size: 22px; backdrop-filter: blur(4px); cursor: pointer; }
-  .work .rail button.on { background: #e60023; }
+  .work .rail { position: absolute; right: 12px; bottom: calc(170px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 14px; }
+  .work .rail button { width: 56px; min-height: 56px; border: 0; background: transparent; color: #fff; font-size: 34px; line-height: 1; cursor: pointer; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+  .work .rail button.on { color: #fe2c55; }
   .work .rail .rail-label { display: block; font-size: 10px; margin-top: 2px; }
   .work .hint { position: absolute; right: 14px; z-index: 3; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
   .intro { cursor: grab; user-select: none; position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
@@ -282,6 +282,16 @@ function workCard(work) {
   likeBtn.type = 'button';
   likeBtn.setAttribute('aria-label', 'いいね');
   const saveBtn = el('button', '', '🔖');
+  const shareBtn = el('button', '', '↗');
+  shareBtn.type = 'button';
+  shareBtn.setAttribute('aria-label', '共有');
+  shareBtn.addEventListener('click', async () => {
+    const url = work.product_url || location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: work.title, url });
+      else { await navigator.clipboard.writeText(url); shareBtn.textContent = '✓'; setTimeout(() => { shareBtn.textContent = '↗'; }, 1500); }
+    } catch {}
+  });
   saveBtn.type = 'button';
   saveBtn.setAttribute('aria-label', '保存');
   const syncRail = () => {
@@ -293,6 +303,7 @@ function workCard(work) {
   syncRail();
   rail.appendChild(likeBtn);
   rail.appendChild(saveBtn);
+  rail.appendChild(shareBtn);
   section.appendChild(rail);
   return section;
 }
