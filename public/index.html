@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>タテヌキ｜縦型ショートで作品を探す</title>
+<meta name="description" content="縦型ショート動画で作品を探せるサイト。公式サンプルと公式ページへのリンクを掲載しています。">
+<meta name="rating" content="adult">
+<meta property="og:title" content="タテヌキ｜縦型ショートで作品を探す">
+<meta property="og:description" content="縦型ショート動画で作品を探せるサイト。">
+<meta property="og:type" content="website">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif; }
+  button { font: inherit; cursor: pointer; }
+
+  /* 年齢確認ゲート */
+  #age-gate { position: fixed; inset: 0; z-index: 50; background: #111; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  #age-gate[hidden] { display: none; }
+  .gate-box { max-width: 420px; text-align: center; }
+  .gate-box h1 { font-size: 28px; margin-bottom: 12px; }
+  .gate-box p { color: #ccc; line-height: 1.7; margin-bottom: 24px; font-size: 15px; }
+  .gate-box .enter { display: block; width: 100%; padding: 16px; border: 0; border-radius: 12px; background: #e60023; color: #fff; font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+  .gate-box .leave { display: block; width: 100%; padding: 14px; border: 1px solid #555; border-radius: 12px; background: transparent; color: #ddd; font-size: 15px; }
+
+  /* 上部バー */
+  #topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: linear-gradient(rgba(0,0,0,.65), transparent); }
+  #topbar .logo { font-weight: 800; font-size: 18px; letter-spacing: .04em; }
+  #topbar .spacer { flex: 1; }
+  #topbar button { border: 1px solid rgba(255,255,255,.4); background: rgba(0,0,0,.45); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  #sample-banner { position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 14px; right: 14px; z-index: 20; background: rgba(180,120,0,.92); color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; }
+  #sample-banner[hidden] { display: none; }
+
+  /* 検索・カテゴリ */
+  #filter-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: rgba(18,18,18,.97); padding: calc(16px + env(safe-area-inset-top)) 16px 18px; }
+  #filter-panel[hidden] { display: none; }
+  #search-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #444; background: #222; color: #fff; font-size: 16px; margin-bottom: 14px; }
+  #category-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  #category-list button { border: 1px solid #555; background: #222; color: #eee; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  #category-list button.active { background: #e60023; border-color: #e60023; color: #fff; font-weight: 700; }
+  #filter-close { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; }
+
+  /* 縦型フィード */
+  #feed { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  #feed::-webkit-scrollbar { display: none; }
+  .work { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
+  .work video, .work iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .work video { object-fit: cover; }
+  .work .thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+  .work .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(transparent, rgba(0,0,0,.82)); pointer-events: none; }
+  .work .meta { position: absolute; left: 16px; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 2; }
+  .work .pr { display: inline-block; background: rgba(255,255,255,.92); color: #111; font-size: 11px; font-weight: 800; border-radius: 4px; padding: 2px 6px; margin-bottom: 8px; }
+  .work .sample-tag { display: inline-block; background: #b47800; color: #fff; font-size: 11px; font-weight: 800; border-radius: 4px; padding: 2px 6px; margin: 0 0 8px 6px; }
+  .work h2 { font-size: 19px; line-height: 1.45; margin-bottom: 6px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .work .category { color: #ddd; font-size: 13px; margin-bottom: 12px; }
+  .work .cta { display: block; text-align: center; background: #e60023; color: #fff; text-decoration: none; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 12px; }
+  .work .cta.disabled { background: #444; color: #bbb; pointer-events: none; }
+  .work .hint { position: absolute; right: 14px; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
+  #empty { height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: #ccc; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<div id="age-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-box">
+    <h1 id="gate-title">タテヌキ</h1>
+    <p>このサイトは18歳以上向けの内容を含みます。<br>あなたは18歳以上ですか？</p>
+    <button class="enter" id="gate-enter" type="button">18歳以上です。入る</button>
+    <button class="leave" id="gate-leave" type="button">18歳未満です。退出する</button>
+  </div>
+</div>
+
+<header id="topbar">
+  <div class="logo">タテヌキ</div>
+  <div class="spacer"></div>
+  <button id="filter-open" type="button">探す</button>
+</header>
+<div id="sample-banner" hidden></div>
+
+<section id="filter-panel" hidden aria-label="検索とカテゴリ">
+  <input id="search-input" type="search" placeholder="タイトルで探す" autocomplete="off">
+  <div id="category-list"></div>
+  <button id="filter-close" type="button">閉じる</button>
+</section>
+
+<main id="feed" aria-label="作品フィード"></main>
+
+<script>
+'use strict';
+
+// API取得失敗・未公開時のサンプル（本物と偽らないよう SAMPLE と明記する）
+const SAMPLE_WORKS = [
+  { id: 'sample-1', title: 'SAMPLE映像（動作確認用）', category: 'サンプル', video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', embed_url: '', product_url: '', thumbnail_url: '', crop_x: 50, crop_y: 50, is_sample: true },
+  { id: 'sample-2', title: 'SAMPLE映像 2（動作確認用）', category: 'サンプル', video_url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', embed_url: '', product_url: '', thumbnail_url: '', crop_x: 30, crop_y: 50, is_sample: true },
+];
+
+let allWorks = [];
+let activeCategory = '';
+let searchText = '';
+let soundOn = false;
+
+const feed = document.getElementById('feed');
+const banner = document.getElementById('sample-banner');
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function workCard(work) {
+  const section = el('section', 'work');
+
+  if (work.thumbnail_url) {
+    const img = el('img', 'thumb');
+    img.src = work.thumbnail_url;
+    img.alt = '';
+    img.loading = 'lazy';
+    section.appendChild(img);
+  }
+
+  if (work.video_url) {
+    const video = document.createElement('video');
+    video.src = work.video_url;
+    video.muted = !soundOn;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.style.objectPosition = `${work.crop_x ?? 50}% ${work.crop_y ?? 50}%`;
+    video.addEventListener('click', () => {
+      soundOn = !soundOn;
+      document.querySelectorAll('#feed video').forEach((v) => { v.muted = !soundOn; });
+      section.querySelector('.hint').textContent = soundOn ? '音声ON（タップでOFF）' : 'タップで音声ON';
+    });
+    section.appendChild(video);
+    section.appendChild(el('div', 'hint', soundOn ? '音声ON（タップでOFF）' : 'タップで音声ON'));
+  } else if (work.embed_url) {
+    const iframe = document.createElement('iframe');
+    iframe.src = work.embed_url;
+    iframe.title = work.title;
+    iframe.loading = 'lazy';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    section.appendChild(iframe);
+  }
+
+  section.appendChild(el('div', 'shade'));
+  const meta = el('div', 'meta');
+  meta.appendChild(el('span', 'pr', 'PR'));
+  if (work.is_sample) meta.appendChild(el('span', 'sample-tag', 'SAMPLE'));
+  meta.appendChild(el('h2', '', work.title));
+  if (work.category) meta.appendChild(el('div', 'category', work.category));
+  if (work.product_url) {
+    const cta = el('a', 'cta', '公式ページで見る');
+    cta.href = work.product_url;
+    cta.target = '_blank';
+    cta.rel = 'sponsored nofollow noopener';
+    meta.appendChild(cta);
+  } else {
+    meta.appendChild(el('span', 'cta disabled', work.is_sample ? 'サンプルのためリンクなし' : '公式リンク準備中'));
+  }
+  section.appendChild(meta);
+  return section;
+}
+
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    const video = entry.target.querySelector('video');
+    if (!video) continue;
+    if (entry.intersectionRatio >= 0.6) {
+      video.muted = !soundOn;
+      video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    } else {
+      video.pause();
+    }
+  }
+}, { root: feed, threshold: [0, 0.6, 1] });
+
+function render() {
+  const works = allWorks.filter((w) =>
+    (!activeCategory || w.category === activeCategory) &&
+    (!searchText || w.title.toLowerCase().includes(searchText)));
+  feed.replaceChildren();
+  if (!works.length) {
+    feed.appendChild(el('div', '', '条件に合う作品がありません。検索やカテゴリを変えてみてください。')).id = 'empty';
+    return;
+  }
+  for (const work of works) {
+    const card = workCard(work);
+    feed.appendChild(card);
+    observer.observe(card);
+  }
+  feed.scrollTop = 0;
+}
+
+function renderCategories() {
+  const list = document.getElementById('category-list');
+  const categories = [...new Set(allWorks.map((w) => w.category).filter(Boolean))];
+  list.replaceChildren();
+  for (const name of ['', ...categories]) {
+    const btn = el('button', name === activeCategory ? 'active' : '', name || 'すべて');
+    btn.type = 'button';
+    btn.addEventListener('click', () => { activeCategory = name; renderCategories(); render(); });
+    list.appendChild(btn);
+  }
+}
+
+async function loadWorks() {
+  try {
+    const res = await fetch('/api/works', { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (Array.isArray(data.works) && data.works.length) {
+      allWorks = data.works;
+      banner.hidden = true;
+    } else {
+      allWorks = SAMPLE_WORKS;
+      banner.textContent = '現在は公開中の作品がないため、動作確認用のSAMPLE映像を表示しています。本物の作品ではありません。';
+      banner.hidden = false;
+    }
+  } catch (e) {
+    allWorks = SAMPLE_WORKS;
+    banner.textContent = '作品データを読み込めなかったため、動作確認用のSAMPLE映像を表示しています。本物の作品ではありません。';
+    banner.hidden = false;
+  }
+  renderCategories();
+  render();
+}
+
+// 年齢確認
+const gate = document.getElementById('age-gate');
+if (sessionStorage.getItem('tatenuki_age_ok') === '1') {
+  gate.hidden = true;
+  loadWorks();
+}
+document.getElementById('gate-enter').addEventListener('click', () => {
+  sessionStorage.setItem('tatenuki_age_ok', '1');
+  gate.hidden = true;
+  loadWorks();
+});
+document.getElementById('gate-leave').addEventListener('click', () => {
+  document.querySelector('.gate-box').replaceChildren(
+    el('h1', '', 'タテヌキ'),
+    el('p', '', '18歳未満の方はご利用いただけません。タブを閉じてください。'),
+  );
+});
+
+// 検索・カテゴリ
+const panel = document.getElementById('filter-panel');
+document.getElementById('filter-open').addEventListener('click', () => { panel.hidden = false; });
+document.getElementById('filter-close').addEventListener('click', () => { panel.hidden = true; });
+document.getElementById('search-input').addEventListener('input', (e) => {
+  searchText = e.target.value.trim().toLowerCase();
+  render();
+});
+</script>
+</body>
+</html>
