@@ -50,7 +50,9 @@
   #feed { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
   #feed::-webkit-scrollbar { display: none; }
   .work { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
-  .work video, .work iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .work video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* 埋め込みは規約配慮で切り抜かず16:9全面表示（上下中央） */
+  .work iframe { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
   .work video { object-fit: cover; }
   .work .thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
   .work .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(transparent, rgba(0,0,0,.82)); pointer-events: none; }
