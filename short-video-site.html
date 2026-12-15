@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="rating" content="adult" />
+<meta name="description" content="タテクリップは、公式サンプル動画を縦型ショートフィードで見比べられる18歳以上対象の作品紹介サイトです。気になる作品は公式ページでチェック。" />
+<meta name="keywords" content="ショート動画,サンプル動画,縦型動画,作品紹介" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="タテクリップ" />
+<meta property="og:title" content="タテクリップ｜縦型ショートで作品を探す" />
+<meta property="og:description" content="公式サンプル動画を縦型フィードで。スワイプして、気になる作品を公式ページで。" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="タテクリップ｜縦型ショートで作品を探す" />
+<meta name="twitter:description" content="公式サンプル動画を縦型フィードで見比べられる18歳以上対象サイト。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3355'/%3E%3Cpath d='M26 20v24l20-12z' fill='white'/%3E%3C/svg%3E" />
+<title>タテクリップ｜縦型ショートで作品を探す</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"タテクリップ","description":"公式サンプル動画を縦型ショートフィードで見比べられる18歳以上対象の作品紹介サイト","inLanguage":"ja"}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Archivo:wght@600;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+--bg:#070709; --panel:#101014; --panel2:#17171e; --line:#26262f;
+--text:#f5f3f0; --sub:#a7a3ad; --accent:#ff3355; --accent2:#ff7a59;
+--ok:#2fd08c; --warn:#ffb02e; --radius:18px;
+--bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:"Archivo","Noto Sans JP",sans-serif}
+a{color:var(--accent2)}
+
+.app{display:flex;height:100vh;height:100dvh}
+
+/* ---------- left nav (desktop) ---------- */
+.sidenav{width:248px;flex:0 0 248px;border-right:1px solid var(--line);
+background:var(--panel);padding:22px 16px calc(18px + var(--bottom-pad));
+display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;text-decoration:none;color:var(--text)}
+.logo.mark{width:38px;height:38px;border-radius:11px;flex:0 0 38px;display:grid;place-items:center;
+background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.logo b{font-size:19px;font-weight:900;letter-spacing:.02em;display:block;line-height:1.2}
+.logo small{color:var(--sub);font-size:10.5px;font-weight:700;letter-spacing:.14em}
+.navbtn{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;
+border:0;border-radius:13px;background:transparent;color:#d9d6df;font-weight:800;font-size:14.5px;text-align:left}
+.navbtn svg{width:21px;height:21px;flex:0 0 21px}
+.navbtn:hover{background:var(--panel2)}
+.navbtn[aria-current="page"]{background:rgba(255,51,85,.14);color:#fff}
+.navbtn[aria-current="page"] svg{color:var(--accent)}
+.sidenav h3{font-size:11px;letter-spacing:.12em;color:var(--sub);margin:20px 10px 8px}
+.catbtn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;
+padding:0 14px;border:0;border-radius:11px;background:transparent;color:#cfccd6;font-size:13.5px;font-weight:700;text-align:left}
+.catbtn:hover{background:var(--panel2)}
+.catbtn[aria-pressed="true"]{color:#fff;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.catbtn.n{font-size:11px;color:var(--sub)}
+.sidefoot{margin-top:auto;padding:16px 10px 0;border-top:1px solid var(--line);
+color:#77727f;font-size:11px;line-height:1.9}
+.sidefoot button{background:none;border:0;color:#98939f;padding:0;font-size:11px;text-decoration:underline}
+@media (max-width:900px){.sidenav{display:none}}
+
+/* ---------- main / feed ---------- */
+.main{flex:1;min-width:0;position:relative;display:flex}
+.stage{flex:1;min-width:0;display:grid;place-items:center;position:relative;
+background:radial-gradient(560px 380px at 18% 8%,rgba(255,51,85,.12),transparent 65%),
+radial-gradient(520px 420px at 88% 92%,rgba(255,122,89,.08),transparent 65%),var(--bg)}
+.phone{position:relative;width:min(430px,100%);height:100%;background:#000;overflow:hidden}
+@media (min-width:901px){
+.phone{height:min(920px,calc(100dvh - 36px));border:1px solid var(--line);
+border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.65)}
+}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.feed::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
+.slide video.main,.slide iframe.embed{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.slide video.main{object-fit:cover}
+.slide.fit-contain video.main{object-fit:contain}
+.slide video.blurbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+filter:blur(28px) brightness(.55);transform:scale(1.15);display:none}
+.slide.fit-contain video.blurbg{display:block}
+.shade{position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(to top,rgba(0,0,0,.8) 0%,transparent 36%),
+linear-gradient(to bottom,rgba(0,0,0,.52) 0%,transparent 18%)}
+.play-flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity.18s}
+.play-flash.show{opacity:1}
+.play-flash span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;
+background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+.video-error{position:absolute;inset:0;display:none;place-items:center;text-align:center;
+padding:28px;background:#141419;color:var(--sub);font-size:13px;line-height:1.8}
+.video-error.show{display:grid}
+.video-error b{color:var(--text);display:block;font-size:15px;margin-bottom:6px}
+
+.slide-meta{position:absolute;left:14px;right:78px;bottom:calc(76px + var(--bottom-pad));z-index:3}
+@media (min-width:901px){.slide-meta{bottom:calc(20px + var(--bottom-pad))}}
+.badge-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;
+background:rgba(255,255,255,.15);backdrop-filter:blur(6px)}
+.badge.pr{background:var(--accent)}
+.badge.embed{background:#fff;color:#111}
+.badge.sample{background:var(--warn);color:#221600}
+.maker{font-size:13px;font-weight:800;margin:0 0 3px}
+.maker span{color:var(--sub);font-weight:500}
+.slide-title{font-size:15.5px;font-weight:700;line-height:1.5;margin:0 0 6px;text-wrap:balance}
+.tags{font-size:12.5px;color:#d8d4de;margin:0 0 12px;line-height:1.6}
+.tags button{background:none;border:0;color:#d8d4de;padding:0;font-size:12.5px;font-weight:700}
+.cta{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;
+border:0;text-decoration:none;font-weight:900;font-size:14px;color:#fff;
+background:linear-gradient(92deg,var(--accent),var(--accent2));box-shadow:0 8px 24px rgba(255,51,85,.35)}
+.cta.disabled{background:rgba(255,255,255,.16);color:#cfccd6;box-shadow:none;cursor:not-allowed}
+
+.rail{position:absolute;right:10px;bottom:calc(84px + var(--bottom-pad));z-index:3;
+display:flex;flex-direction:column;gap:18px;align-items:center}
+@media (min-width:901px){.rail{bottom:calc(26px + var(--bottom-pad))}}
+.rail button{width:48px;height:48px;border-radius:50%;border:0;display:grid;place-items:center;
+background:rgba(20,20,26,.45);backdrop-filter:blur(6px);color:#fff;position:relative}
+.rail button svg{width:24px;height:24px}
+.rail button.cnt{position:absolute;left:0;right:0;bottom:-16px;font-size:10.5px;font-weight:800;
+text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.rail button.on{color:var(--accent)}
+.rail button.saved-on{color:var(--warn)}
+.rail.spacer{height:12px}
+.progress{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18);z-index:4}
+.progress i{display:block;height:100%;width:0;background:var(--accent)}
+
+.feed-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;
+padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.tabs{display:flex;gap:2px;margin:0 auto;background:rgba(10,10,14,.45);border-radius:999px;padding:3px;backdrop-filter:blur(8px)}
+.tabs button{border:0;background:transparent;color:#d9d6df;font-weight:800;font-size:13px;
+min-height:34px;padding:0 14px;border-radius:999px;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:#fff;color:#111}
+.icon-btn{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;display:grid;place-items:center;
+background:rgba(10,10,14,.45);backdrop-filter:blur(8px);color:#fff}
+.icon-btn svg{width:20px;height:20px}
+.counter{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:14px;z-index:5;
+font-size:11.5px;font-weight:800;color:rgba(255,255,255,.88);
+background:rgba(10,10,14,.45);padding:3px 9px;border-radius:999px;backdrop-filter:blur(6px)}
+.empty{height:100%;display:grid;place-items:center;text-align:center;padding:32px;
+color:var(--sub);font-size:13.5px;line-height:1.9;scroll-snap-align:start}
+.empty b{color:var(--text);font-size:16px;display:block;margin-bottom:4px}
+.empty button{margin-top:14px;min-height:44px;padding:0 20px;border-radius:999px;border:0;
+background:var(--accent);color:#fff;font-weight:800}
+
+/* mobile bottom nav */
+.bottomnav{display:none}
+@media (max-width:900px){
+.bottomnav{display:flex;position:absolute;left:0;right:0;bottom:0;z-index:6;
+background:rgba(8,8,11,.88);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+padding:6px 8px calc(6px + var(--bottom-pad))}
+.bottomnav button{flex:1;border:0;background:transparent;color:#98939f;font-size:10.5px;font-weight:800;
+display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center}
+.bottomnav button svg{width:22px;height:22px}
+.bottomnav button[aria-current="page"]{color:#fff}
+.bottomnav button[aria-current="page"] svg{color:var(--accent)}
+}
+
+/* ---------- right column (desktop) ---------- */
+.rightcol{width:330px;flex:0 0 330px;border-left:1px solid var(--line);background:var(--panel);
+overflow-y:auto;padding:22px 20px calc(24px + var(--bottom-pad))}
+@media (max-width:1240px){.rightcol{display:none}}
+.rightcol h2{font-size:15px;margin:0 0 4px}
+.rightcol.sub{color:var(--sub);font-size:12px;line-height:1.7;margin:0 0 14px}
+.rank{display:flex;gap:12px;width:100%;text-align:left;border:0;background:transparent;
+padding:10px 8px;border-radius:14px;align-items:center}
+.rank:hover{background:var(--panel2)}
+.rank.no{font-family:"Archivo",sans-serif;font-weight:900;font-size:19px;width:24px;flex:0 0 24px;color:var(--sub)}
+.rank:nth-child(-n+3).no{color:var(--accent)}
+.rank.t{font-size:13px;font-weight:700;line-height:1.5;display:block}
+.rank.m{font-size:11.5px;color:var(--sub);display:block;margin-top:2px}
+.notice{margin-top:20px;border:1px solid var(--line);background:var(--panel2);border-radius:var(--radius);
+padding:14px 15px;font-size:12px;line-height:1.85;color:#cfccd6}
+.notice b{color:var(--warn)}
+
+/* ---------- explore / guide views ---------- */
+.page{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;
+padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(96px + var(--bottom-pad))}
+@media (min-width:901px){.page{padding-bottom:40px}}
+.page-inner{max-width:1080px;margin:0 auto}
+.page h1{font-size:24px;font-weight:900;margin:4px 0 6px}
+.page.lead{color:var(--sub);font-size:13px;line-height:1.8;margin:0 0 18px}
+.search{display:flex;gap:10px;margin-bottom:14px}
+.search input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);
+border-radius:999px;padding:0 18px;min-height:48px;font-size:14px}
+.search input::placeholder{color:#6d6876}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chips button{min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);
+background:var(--panel2);color:#cfccd6;font-weight:800;font-size:12.5px}
+.chips button[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.card{border:0;background:var(--panel);border-radius:16px;overflow:hidden;text-align:left;padding:0;
+box-shadow:inset 0 0 0 1px var(--line)}
+.card.thumb{position:relative;aspect-ratio:3/4;background:#000}
+.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card.thumb.play{position:absolute;right:9px;bottom:9px;width:32px;height:32px;border-radius:50%;
+background:rgba(0,0,0,.5);display:grid;place-items:center;color:#fff}
+.card.body{padding:11px 12px 13px}
+.card.t{font-size:13px;font-weight:700;line-height:1.55;display:block}
+.card.m{font-size:11.5px;color:var(--sub);display:block;margin-top:4px;line-height:1.6}
+.nohit{color:var(--sub);font-size:13.5px;line-height:1.9;padding:28px 0;text-align:center}
+
+.doc{max-width:760px}
+.doc h2{font-size:17px;margin:30px 0 10px}
+.doc h2:first-of-type{margin-top:6px}
+.doc p,.doc li{font-size:13.5px;line-height:1.95;color:#d6d2dc}
+.doc p{margin:0 0 10px}
+.doc ul{margin:0 0 10px;padding-left:1.3em}
+.callout{border:1px solid #4a2b18;background:#1d140d;border-radius:var(--radius);
+padding:14px 16px;font-size:13px;line-height:1.9;color:#f0d9c8;margin:0 0 16px}
+.callout b{color:var(--warn)}
+.callout.info{border-color:#233248;background:#0f1622;color:#cfdff5}
+.callout.info b{color:#7db4ff}
+.check{list-style:none;padding:0;margin:0 0 8px}
+.check li{position:relative;padding:10px 0 10px 32px;border-bottom:1px solid var(--line)}
+.check li::before{content:"";position:absolute;left:2px;top:16px;width:16px;height:16px;
+border:2px solid #4b4756;border-radius:50%}
+.check li b{color:var(--text)}
+.foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);
+color:#77727f;font-size:11.5px;line-height:1.9}
+
+/* ---------- age gate ---------- */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:26px;
+background:rgba(5,5,8,.78);backdrop-filter:blur(16px)}
+.gate-card{text-align:center;max-width:340px;width:100%}
+.gate.r18{width:76px;height:76px;margin:0 auto 18px;border:3px solid var(--accent);border-radius:50%;
+display:grid;place-items:center;font-family:"Archivo",sans-serif;font-weight:900;font-size:21px}
+.gate h1{font-size:21px;margin:0 0 10px;line-height:1.5}
+.gate p{color:var(--sub);font-size:13px;line-height:1.85;margin:0 0 22px}
+.gate.enter{width:100%;min-height:52px;border:0;border-radius:999px;font-weight:900;font-size:15px;color:#fff;
+background:linear-gradient(92deg,var(--accent),var(--accent2))}
+.gate.leave{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700;font-size:13.5px;
+background:transparent;border:1px solid var(--line);color:var(--sub)}
+.gate.note{margin-top:16px;font-size:11px;color:#77727f;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.play-flash{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- left nav -->
+<aside class="sidenav" aria-label="メインナビゲーション">
+<a class="logo" href="#" id="logoHome">
+<span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>
+<span><b>タテクリップ</b><small>TATE CLIP · 18+</small></span>
+</a>
+<button class="navbtn" data-view="feed" aria-current="page">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></svg>
+ホーム
+</button>
+<button class="navbtn" data-view="explore">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+探す
+</button>
+<button class="navbtn" data-view="saved">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.2L6 21z"/></svg>
+保存済み
+</button>
+<button class="navbtn" data-view="guide">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+ガイド・規約
+</button>
+
+<h3>カテゴリ</h3>
+<div id="sideCats"></div>
+
+<div class="sidefoot">
+18歳未満の方はご利用いただけません。<br />
+当サイトはアフィリエイト広告（PR）を含みます。動画は公式素材の埋め込み／公式URL再生のみで、ユーザー投稿は受け付けていません。<br />
+<button data-goto-guide>利用規約・削除依頼について</button>
+</div>
+</aside>
+
+<!-- main -->
+<div class="main">
+<!-- feed view -->
+<section class="stage" id="view-feed" aria-label="縦型ショート動画フィード">
+<div class="phone">
+<div class="feed" id="feed" aria-label="動画フィード"></div>
+<div class="feed-top">
+<button class="icon-btn" id="btnSearch" aria-label="探す">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+</button>
+<nav class="tabs" role="tablist" aria-label="フィード切替">
+<button role="tab" data-filter="all" aria-selected="true">おすすめ</button>
+<button role="tab" data-filter="new" aria-selected="false">新着</button>
+<button role="tab" data-filter="saved" aria-selected="false">保存済み</button>
+</nav>
+<button class="icon-btn" id="btnMute" aria-label="音声のオン・オフ">
+<svg id="icoMute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+<svg id="icoSound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+</button>
+</div>
+<div class="counter num" id="counter">1 / 8</div>
+</div>
+</section>
+
+<!-- right column -->
+<aside class="rightcol" id="rightcol" aria-label="人気ランキング">
+<h2>いま見られている作品</h2>
+<p class="sub">再生数順。タップするとフィードのその作品へ移動します。</p>
+<div id="ranking"></div>
+<div class="notice">
+<b>掲載について</b><br />
+現在表示中の映像は動作確認用のサンプル映像です。公開時は、公式埋め込みコード／許可された公式サンプルURLと、自分のアフィリエイトリンクに差し替えてください。差し替え先はこのファイル冒頭の <span class="num">WORKS</span> データです。
+</div>
+</aside>
+
+<!-- explore view -->
+<section class="page" id="view-explore" hidden aria-label="作品を探す">
+<div class="page-inner">
+<h1>探す</h1>
+<p class="lead">タイトル・メーカー・タグで検索。カードをタップすると縦型フィードで再生します。</p>
+<div class="search">
+<input type="search" id="searchInput" placeholder="キーワードで検索（例：新作）" aria-label="キーワード検索" />
+</div>
+<div class="chips" id="exploreCats"></div>
+<div class="grid" id="exploreGrid"></div>
+<p class="nohit" id="nohit" hidden>条件に合う作品がありません。キーワードやカテゴリを変えてみてください。</p>
+</div>
+</section>
+
+<!-- guide view -->
+<section class="page" id="view-guide" hidden aria-label="ガイド・規約">
+<div class="page-inner doc">
+<h1>ガイド・規約</h1>
+<p class="lead">タテクリップの運営方針と、公開前に確認すべきリスク対策をまとめたページです。</p>
+
+<div class="callout">
+<b>結論：リスクはゼロではない。ただし「公式素材の紹介だけ」に絞れば、素人投稿型より桁違いに小さい。</b>
+危ないのは①無許可の動画転載・切り抜き、②素人の投稿を受け付けること、③未成年が入れる状態、④PR表記なしのアフィリエイト。このサイトはその4つを構造で避ける設計にしてある。
+</div>
+
+<h2>このサイトがやらないこと（リスク回避の核）</h2>
+<ul class="check">
+<li><b>ユーザー投稿を受け付けない</b> — 素人投稿は年齢確認・同意確認・削除対応が重く、AV新法まわりのリスクも大きい。投稿機能自体を持たない。</li>
+<li><b>動画ファイルを自前で持たない</b> — 公式埋め込みコード／許可された公式URLを再生するだけ。ダウンロードして自サーバーに置く形はしない。</li>
+<li><b>無許可の切り抜き・キャプチャを載せない</b> — 使える素材と範囲はメーカーごとに違う。許可一覧に載っている範囲だけ使う。</li>
+<li><b>18歳未満を入れない</b> — 入口に年齢確認ゲート。成人向けであることをメタ情報でも明示している。</li>
+<li><b>PR表記を隠さない</b> — アフィリエイトリンク付きの作品には「PR」バッジを自動表示（ステマ規制対応）。</li>
+</ul>
+
+<h2>公開前チェックリスト</h2>
+<ul class="check">
+<li><b>DMMアフィリエイト登録＋サイト登録</b>（掲載URLを登録して審査。X用アカウントとは別にサイト用を登録する）</li>
+<li><b>使うメーカーの許可範囲確認</b>（サンプル動画・画像の利用可否、切り抜き可否はメーカー一覧で決まる）</li>
+<li><b>公式素材への差し替え</b>（現在のサンプル映像を、公式埋め込みコード／公式URL＋自分のアフィリエイトリンクに置き換える）</li>
+<li><b>独自ドメイン＋HTTPS</b>（Cloudflare Pages等。SEO・審査・信頼性の前提）</li>
+<li><b>削除依頼・問い合わせ窓口</b>（権利者からの申告を受けて速やかに外せる連絡先を公開する）</li>
+<li><b>アクセス解析と計測</b>（CTAクリック率を測れないと改善も収益判断もできない）</li>
+</ul>
+
+<h2>利用規約（要旨）</h2>
+<ul>
+<li>本サイトは18歳以上の方を対象とします。18歳未満の方の利用を禁止します。</li>
+<li>掲載作品の著作権は各権利者に帰属します。本サイトは公式素材の紹介・リンク提供のみを行います。</li>
+<li>掲載内容の無断転載・複製を禁止します。</li>
+<li>権利者からの削除依頼を受けた場合、確認のうえ速やかに対応します。</li>
+</ul>
+
+<h2>プライバシー・広告について</h2>
+<p>本サイトはアフィリエイトプログラムに参加しており、公式ページへのリンク（PR）経由の購入で報酬を受け取る場合があります。いいね・保存の状態はこの画面の中だけで保持され、外部へ送信されません。公開時にアクセス解析を導入する場合は、利用するサービス名と取得情報をここに追記してください。</p>
+
+<h2>集客の現実</h2>
+<p>表示型広告の単価は低く、収益の柱はアフィリエイト成約です。つまり勝負は「どれだけ見られて、どれだけ公式ページへ送れるか」。流入は検索（作品名・ジャンル名のロングテール）と、用途を分けたXアカウントが柱になります。既存の車アカウントでの告知は層が違ううえ、本業側の信用も毀損するので分けるのが無難です。新規アカウントは制限がかかりやすいため、短期間の大量投稿は避けてください。</p>
+
+<div class="foot">
+タテクリップ（仮称）｜18歳未満利用禁止｜当サイトはアフィリエイト広告（PR）を含みます。<br />
+現在の映像は動作確認用サンプルです。公開前に公式素材・アフィリエイトリンクへの差し替えと、上記チェックリストの確認を行ってください。
+</div>
+</div>
+</section>
+<nav class="bottomnav" aria-label="メインナビゲーション">
+<button data-view="feed" aria-current="page">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></svg>
+ホーム
+</button>
+<button data-view="explore">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+探す
+</button>
+<button data-view="saved">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.2L6 21z"/></svg>
+保存済み
+</button>
+<button data-view="guide">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+ガイド
+</button>
+</nav>
+</div>
+</div>
+
+<!-- age gate -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+<div class="gate-card">
+<div class="r18">18+</div>
+<h1 id="gateTitle">このサイトは18歳以上対象です</h1>
+<p>成人向け作品の紹介を含むため、18歳未満の方はご利用いただけません。あなたは18歳以上ですか？</p>
+<button class="enter" id="gateEnter">はい、18歳以上です</button>
+<button class="leave" id="gateLeave">いいえ、退室します</button>
+<p class="note" id="gateNote">当サイトはアフィリエイト広告（PR）を含みます。動画は公式素材のみを掲載し、ユーザー投稿は受け付けていません。</p>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+WORKS: 公開時はここを公式素材に差し替える
+- type:"iframe" … 公式埋め込みコードの src URL（規約面で一番安全）
+- type:"mp4" … 許可された公式サンプルURL（直リンク）
+- affiliate … 自分のアフィリエイトリンク（入れると PR バッジ＋CTA が有効化）
+- fit / focal … 横動画の縦切り抜き方法と中心位置（0=左端, 50=中央, 100=右端）
+現在の映像は動作確認用サンプル（sample:true）。
+============================================================ */
+var WORKS = [
+{ id:"w1", type:"mp4", sample:true, category:"おすすめ", fit:"cover", focal:50,
+src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+maker:"SAMPLE", title:"サンプル作品 01｜縦型フィードの見え方を確認する映像",
+tags:["新作","おすすめ"], views:128400, likes:8420, affiliate:""},
+{ id:"w2", type:"mp4", sample:true, category:"人気", fit:"cover", focal:30,
+src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+maker:"SAMPLE", title:"サンプル作品 02｜切り抜き位置を左寄りにした例",
+tags:["人気","話題"], views:96400, likes:6110, affiliate:""},
+{ id:"w3", type:"mp4", sample:true, category:"新着", fit:"contain", focal:50,
+src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+maker:"SAMPLE", title:"サンプル作品 03｜全体表示＋ぼかし背景の例",
+tags:["新着"], views:51200, likes:2980, affiliate:""},
+{ id:"w4", type:"mp4", sample:true, category:"おすすめ", fit:"cover", focal:70,
+src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+maker:"SAMPLE", title:"サンプル作品 04｜切り抜き位置を右寄りにした例",
+tags:["おすすめ"], views:43800, likes:2410, affiliate:""},
+{ id:"w5", type:"mp4", sample:true, category:"人気", fit:"cover", focal:50,
+src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+maker:"SAMPLE", title:"サンプル作品 05｜公式素材に差し替える枠",
+tags:["人気","新作"], views:38900, likes:2050, affiliate:""},
+{ id:"w6", type:"mp4", sample:true, category:"新着", fit:"cover", focal:50,
+src:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+maker:"SAMPLE", title:"サンプル作品 06｜横動画を中央で縦に切り抜く例",
+tags:["新着","おすすめ"], views:27400, likes:1310, affiliate:""},
+{ id:"w7", type:"mp4", sample:true, category:"おすすめ", fit:"contain", focal:50,
+src:"https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
+maker:"SAMPLE", title:"サンプル作品 07｜切り抜きで外れる作品向けの全体表示",
+tags:["おすすめ"], views:19800, likes:940, affiliate:""},
+{ id:"w8", type:"mp4", sample:true, category:"人気", fit:"cover", focal:50,
+src:"https://archive.org/download/mov-bbb/mov_bbb.mp4",
+maker:"SAMPLE", title:"サンプル作品 08｜アフィリエイトリンクを入れるとCTAが有効化",
+tags:["人気"], views:15200, likes:760, affiliate:""}
+];
+var CATEGORIES = ["すべて","おすすめ","人気","新着"];
+
+var liked = {}, saved = {};
+var muted = true, entered = false;
+var filter = "all"; /* all | new | saved */
+var category = "すべて";
+var query = "";
+var currentId = null;
+var view = "feed";
+
+var feed = document.getElementById("feed");
+var counter = document.getElementById("counter");
+
+var ICONS = {
+heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1 0)"/></svg>',
+bookmark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg>',
+play:'<svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>',
+pause:'<svg width="32" height="32" viewBox="0 0 24 24" fill="#fff"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>'
+};
+
+function el(tag, cls, text){
+var n = document.createElement(tag);
+if(cls) n.className = cls;
+if(text!= null) n.textContent = text;
+return n;
+}
+function fmt(n){
+if(n >= 10000) return (n/10000).toFixed(1).replace(/\.0$/,"") + "万";
+return n.toLocaleString("ja-JP");
+}
+
+function visibleItems(){
+var list = WORKS.slice();
+if(category!== "すべて") list = list.filter(function(i){ return i.category === category;});
+if(filter === "new") list = list.filter(function(i){ return i.category === "新着" || i.tags.indexOf("新着") >= 0 || i.tags.indexOf("新作") >= 0;});
+if(filter === "saved") list = list.filter(function(i){ return saved[i.id];});
+return list;
+}
+
+function buildSlide(item){
+var slide = el("article","slide" + (item.fit === "contain"? " fit-contain": ""));
+slide.dataset.id = item.id;
+var mainVideo = null;
+
+if(item.type === "iframe"){
+var fr = document.createElement("iframe");
+fr.className = "embed"; fr.src = item.src; fr.loading = "lazy";
+fr.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+fr.setAttribute("referrerpolicy","no-referrer");
+fr.setAttribute("allow","autoplay; fullscreen; encrypted-media");
+fr.title = item.title;
+slide.appendChild(fr);
+} else {
+var bg = document.createElement("video");
+bg.className = "blurbg"; bg.muted = true; bg.loop = true;
+bg.playsInline = true; bg.preload = "none"; bg.dataset.src = item.src;
+bg.setAttribute("aria-hidden","true");
+slide.appendChild(bg);
+
+mainVideo = document.createElement("video");
+mainVideo.className = "main"; mainVideo.muted = muted; mainVideo.loop = true;
+mainVideo.playsInline = true; mainVideo.preload = "metadata";
+mainVideo.dataset.src = item.src;
+mainVideo.style.objectPosition = item.focal + "% 50%";
+slide.appendChild(mainVideo);
+
+var err = el("div","video-error");
+var errInner = el("div");
+errInner.appendChild(el("b",null,"この動画は再生できませんでした"));
+errInner.appendChild(document.createTextNode("時間をおいて再度お試しください。"));
+err.appendChild(errInner);
+slide.appendChild(err);
+mainVideo.addEventListener("error", function(){ err.classList.add("show");}, true);
+}
+
+slide.appendChild(el("div","shade"));
+var flash = el("div","play-flash");
+var flashInner = el("span");
+flash.appendChild(flashInner);
+slide.appendChild(flash);
+
+var meta = el("div","slide-meta");
+var badges = el("div","badge-row");
+if(item.affiliate) badges.appendChild(el("span","badge pr","PR"));
+if(item.type === "iframe") badges.appendChild(el("span","badge embed","公式埋め込み"));
+if(item.sample) badges.appendChild(el("span","badge sample","SAMPLE映像"));
+badges.appendChild(el("span","badge", item.category));
+meta.appendChild(badges);
+
+var maker = el("p","maker");
+maker.appendChild(document.createTextNode("@" + item.maker + " "));
+maker.appendChild(el("span",null,"・再生 " + fmt(item.views) + "回"));
+meta.appendChild(maker);
+meta.appendChild(el("p","slide-title", item.title));
+
+var tags = el("p","tags");
+item.tags.forEach(function(t, i){
+if(i) tags.appendChild(document.createTextNode(" "));
+var tb = el("button",null,"#" + t);
+tb.addEventListener("click", function(){
+query = t;
+document.getElementById("searchInput").value = t;
+showView("explore");
+});
+tags.appendChild(tb);
+});
+meta.appendChild(tags);
+
+if(item.affiliate){
+var cta = el("a","cta","公式ページで見る ↗");
+cta.href = item.affiliate; cta.target = "_blank"; cta.rel = "noopener sponsored";
+meta.appendChild(cta);
+} else {
+meta.appendChild(el("span","cta disabled","公式リンク未設定（差し替え待ち）"));
+}
+slide.appendChild(meta);
+
+var rail = el("div","rail");
+var likeBtn = el("button", liked[item.id]? "on": "");
+likeBtn.innerHTML = ICONS.heart;
+likeBtn.setAttribute("aria-label","いいね");
+var cnt = el("span","cnt num", fmt(item.likes + (liked[item.id]? 1: 0)));
+likeBtn.appendChild(cnt);
+likeBtn.addEventListener("click", function(){
+liked[item.id] =!liked[item.id];
+cnt.textContent = fmt(item.likes + (liked[item.id]? 1: 0));
+likeBtn.classList.toggle("on",!!liked[item.id]);
+});
+rail.appendChild(likeBtn);
+rail.appendChild(el("div","spacer"));
+
+var saveBtn = el("button", saved[item.id]? "saved-on": "");
+saveBtn.innerHTML = ICONS.bookmark;
+saveBtn.setAttribute("aria-label","保存");
+saveBtn.addEventListener("click", function(){
+saved[item.id] =!saved[item.id];
+saveBtn.classList.toggle("saved-on",!!saved[item.id]);
+if(filter === "saved" &&!saved[item.id]) render();
+});
+rail.appendChild(saveBtn);
+rail.appendChild(el("div","spacer"));
+
+var shareBtn = el("button");
+shareBtn.innerHTML = ICONS.share;
+shareBtn.setAttribute("aria-label","作品名をコピー");
+shareBtn.addEventListener("click", function(){
+var done = function(){
+shareBtn.classList.add("on");
+setTimeout(function(){ shareBtn.classList.remove("on");}, 900);
+};
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(item.title).then(done, done);
+} else done();
+});
+rail.appendChild(shareBtn);
+slide.appendChild(rail);
+
+var prog = el("div","progress");
+var progBar = el("i");
+prog.appendChild(progBar);
+slide.appendChild(prog);
+
+if(mainVideo){
+mainVideo.addEventListener("timeupdate", function(){
+if(mainVideo.duration > 0)
+progBar.style.width = (mainVideo.currentTime / mainVideo.duration * 100) + "%";
+});
+slide.addEventListener("click", function(ev){
+if(ev.target.closest("button") || ev.target.closest("a")) return;
+if(mainVideo.paused){ mainVideo.play(); flashInner.innerHTML = ICONS.play;}
+else { mainVideo.pause(); flashInner.innerHTML = ICONS.pause;}
+flash.classList.add("show");
+setTimeout(function(){ flash.classList.remove("show");}, 420);
+});
+}
+return slide;
+}
+
+var observer = null;
+function loadVideo(slide){
+slide.querySelectorAll("video").forEach(function(v){
+if(!v.src && v.dataset.src) v.src = v.dataset.src;
+});
+}
+function playSlide(slide){
+currentId = slide.dataset.id;
+loadVideo(slide);
+var next = slide.nextElementSibling;
+if(next && next.classList.contains("slide")) loadVideo(next);
+slide.querySelectorAll("video").forEach(function(v){
+v.muted = v.classList.contains("blurbg")? true: muted;
+var p = v.play(); if(p && p.catch) p.catch(function(){});
+});
+updateCounter();
+}
+function pauseSlide(slide){
+slide.querySelectorAll("video").forEach(function(v){ v.pause();});
+}
+function pauseAll(){
+feed.querySelectorAll(".slide").forEach(pauseSlide);
+}
+function updateCounter(){
+var list = visibleItems(), idx = 0;
+list.forEach(function(i,n){ if(i.id === currentId) idx = n;});
+counter.textContent = list.length? (idx + 1) + " / " + list.length: "0 / 0";
+}
+
+function render(scrollToId){
+if(observer) observer.disconnect();
+feed.innerHTML = "";
+var list = visibleItems();
+if(!list.length){
+var empty = el("div","empty");
+var inner = el("div");
+inner.appendChild(el("b",null,"まだ何もありません"));
+inner.appendChild(document.createTextNode(
+filter === "saved"
+? "気になる作品の保存ボタン（しおり）を押すと、ここに集まります。"
+: "このカテゴリの作品はまだありません。"));
+inner.appendChild(document.createElement("br"));
+var b = el("button",null,"おすすめを見る");
+b.addEventListener("click", function(){
+category = "すべて"; setFilter("all"); syncCats(); render();
+});
+inner.appendChild(b);
+empty.appendChild(inner);
+feed.appendChild(empty);
+counter.textContent = "0 / 0";
+return;
+}
+list.forEach(function(item){ feed.appendChild(buildSlide(item));});
+observer = new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+if(en.isIntersecting && en.intersectionRatio > 0.55){
+if(entered && view === "feed") playSlide(en.target);
+else { currentId = en.target.dataset.id; updateCounter();}
+} else pauseSlide(en.target);
+});
+}, { root: feed, threshold: [0, 0.55, 1]});
+feed.querySelectorAll(".slide").forEach(function(s){ observer.observe(s);});
+
+if(scrollToId){
+var target = feed.querySelector('[data-id="' + scrollToId + '"]');
+if(target) target.scrollIntoView({ behavior:"instant", block:"start"});
+} else feed.scrollTop = 0;
+currentId = scrollToId || list[0].id;
+updateCounter();
+if(entered && view === "feed"){
+var cur = feed.querySelector('[data-id="' + currentId + '"]');
+if(cur) setTimeout(function(){ playSlide(cur);}, 60);
+}
+}
+
+function setFilter(f){
+filter = f;
+document.querySelectorAll(".tabs button").forEach(function(b){
+b.setAttribute("aria-selected", b.dataset.filter === f? "true": "false");
+});
+}
+document.querySelectorAll(".tabs button").forEach(function(btn){
+btn.addEventListener("click", function(){ setFilter(btn.dataset.filter); render();});
+});
+
+/* categories */
+function syncCats(){
+document.querySelectorAll("[data-cat]").forEach(function(b){
+var on = b.dataset.cat === category;
+if(b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", on? "true": "false");
+});
+}
+function buildCats(){
+var side = document.getElementById("sideCats");
+var chips = document.getElementById("exploreCats");
+CATEGORIES.forEach(function(c){
+var n = c === "すべて"? WORKS.length
+: WORKS.filter(function(i){ return i.category === c;}).length;
+var b = el("button","catbtn");
+b.dataset.cat = c; b.setAttribute("aria-pressed", c === category? "true": "false");
+b.appendChild(el("span",null,c));
+b.appendChild(el("span","n num", String(n)));
+b.addEventListener("click", function(){
+category = c; syncCats(); setFilter("all"); showView("feed"); render();
+});
+side.appendChild(b);
+
+var chip = el("button",null,c);
+chip.dataset.cat = c; chip.setAttribute("aria-pressed", c === category? "true": "false");
+chip.addEventListener("click", function(){
+category = c; syncCats(); renderExplore();
+});
+chips.appendChild(chip);
+});
+}
+
+/* ranking */
+function buildRanking(){
+var box = document.getElementById("ranking");
+WORKS.slice().sort(function(a,b){ return b.views - a.views;}).slice(0,5)
+.forEach(function(item, i){
+var b = el("button","rank");
+b.appendChild(el("span","no", String(i + 1)));
+var wrap = el("span");
+wrap.appendChild(el("span","t", item.title));
+wrap.appendChild(el("span","m", "@" + item.maker + " ・ 再生 " + fmt(item.views) + "回 ・ ♥ " + fmt(item.likes)));
+b.appendChild(wrap);
+b.addEventListener("click", function(){ jumpTo(item.id);});
+box.appendChild(b);
+});
+}
+function jumpTo(id){
+category = "すべて"; syncCats(); setFilter("all");
+showView("feed");
+render(id);
+}
+
+/* explore */
+function renderExplore(){
+var grid = document.getElementById("exploreGrid");
+grid.innerHTML = "";
+var q = query.trim().toLowerCase();
+var list = WORKS.filter(function(i){
+if(category!== "すべて" && i.category!== category) return false;
+if(!q) return true;
+var hay = (i.title + " " + i.maker + " " + i.category + " " + i.tags.join(" ")).toLowerCase();
+return hay.indexOf(q) >= 0;
+});
+document.getElementById("nohit").hidden = list.length > 0;
+list.forEach(function(item){
+var card = el("button","card");
+var thumb = el("span","thumb");
+thumb.style.display = "block";
+if(item.type === "mp4"){
+var v = document.createElement("video");
+v.muted = true; v.playsInline = true; v.preload = "metadata";
+v.src = item.src + "#t=1";
+v.style.objectPosition = item.focal + "% 50%";
+thumb.appendChild(v);
+}
+var play = el("span","play");
+play.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+thumb.appendChild(play);
+card.appendChild(thumb);
+var body = el("span","body");
+body.style.display = "block";
+body.appendChild(el("span","t", item.title));
+body.appendChild(el("span","m", "@" + item.maker + " ・ " + item.category +
+" ・ 再生 " + fmt(item.views) + "回" + (item.sample? " ・ SAMPLE": "")));
+card.appendChild(body);
+card.addEventListener("click", function(){ jumpTo(item.id);});
+grid.appendChild(card);
+});
+}
+document.getElementById("searchInput").addEventListener("input", function(ev){
+query = ev.target.value;
+renderExplore();
+});
+
+/* views */
+function showView(v){
+view = (v === "saved")? "feed": v;
+if(v === "saved") setFilter("saved");
+if(v === "feed") setFilter("all");
+document.getElementById("view-feed").hidden = view!== "feed";
+document.getElementById("rightcol").hidden = view!== "feed";
+document.getElementById("view-explore").hidden = view!== "explore";
+document.getElementById("view-guide").hidden = view!== "guide";
+document.querySelectorAll("[data-view]").forEach(function(b){
+if(b.dataset.view === v) b.setAttribute("aria-current","page");
+else b.removeAttribute("aria-current");
+});
+if(view!== "feed") pauseAll();
+if(view === "explore") renderExplore();
+if(view === "feed") render(currentId && visibleItems().some(function(i){return i.id===currentId;})? currentId: null);
+}
+document.querySelectorAll("[data-view]").forEach(function(b){
+b.addEventListener("click", function(){ showView(b.dataset.view);});
+});
+document.getElementById("btnSearch").addEventListener("click", function(){ showView("explore");});
+document.getElementById("logoHome").addEventListener("click", function(ev){
+ev.preventDefault(); category = "すべて"; syncCats(); showView("feed");
+});
+document.querySelectorAll("[data-goto-guide]").forEach(function(b){
+b.addEventListener("click", function(){ showView("guide");});
+});
+
+/* mute */
+document.getElementById("btnMute").addEventListener("click", function(){
+muted =!muted;
+document.getElementById("icoMute").hidden =!muted;
+document.getElementById("icoSound").hidden = muted;
+feed.querySelectorAll("video.main").forEach(function(v){ v.muted = muted;});
+});
+
+/* age gate */
+var gate = document.getElementById("gate");
+document.getElementById("gateEnter").addEventListener("click", function(){
+entered = true;
+gate.hidden = true;
+var cur = feed.querySelector('[data-id="' + currentId + '"]') || feed.querySelector(".slide");
+if(cur) playSlide(cur);
+});
+document.getElementById("gateLeave").addEventListener("click", function(){
+document.getElementById("gateTitle").textContent = "ご利用いただけません";
+document.getElementById("gateNote").textContent = "18歳未満の方はこのサイトをご利用いただけません。タブを閉じてください。";
+document.getElementById("gateEnter").hidden = true;
+document.getElementById("gateLeave").hidden = true;
+});
+
+/* keyboard */
+document.addEventListener("keydown", function(ev){
+if(view!== "feed" ||!entered) return;
+if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+if(ev.key!== "ArrowDown" && ev.key!== "ArrowUp") return;
+ev.preventDefault();
+var slides = Array.prototype.slice.call(feed.querySelectorAll(".slide"));
+var idx = slides.findIndex(function(s){ return s.dataset.id === currentId;});
+var next = slides[idx + (ev.key === "ArrowDown"? 1: -1)];
+if(next) next.scrollIntoView({ behavior:"smooth", block:"start"});
+});
+
+buildCats();
+buildRanking();
+renderExplore();
+render();
+})();
+</script>
+</body>
+</html>
