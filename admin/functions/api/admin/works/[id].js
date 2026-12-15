@@ -28,12 +28,12 @@ export async function onRequestPut({ request, env, params }) {
   }
   const result = await env.DB.prepare(
     `UPDATE works SET title = ?, category = ?, source_id = ?, embed_url = ?, video_url = ?,
-       product_url = ?, thumbnail_url = ?, crop_x = ?, crop_y = ?, sort_order = ?, is_published = ?,
+       product_url = ?, thumbnail_url = ?, crop_x = ?, crop_y = ?, start_sec = ?, end_sec = ?, sort_order = ?, is_published = ?,
        updated_at = datetime('now')
      WHERE id = ?`,
   ).bind(
     work.title, work.category, work.source_id, work.embed_url, work.video_url,
-    work.product_url, work.thumbnail_url, work.crop_x, work.crop_y, work.sort_order, work.is_published, id,
+    work.product_url, work.thumbnail_url, work.crop_x, work.crop_y, work.start_sec, work.end_sec, work.sort_order, work.is_published, id,
   ).run();
   if (!result.meta.changes) return json({ error: '作品が見つかりません' }, 404);
   const row = await env.DB.prepare(`SELECT ${WORK_COLUMNS} FROM works WHERE id = ?`).bind(id).first();
