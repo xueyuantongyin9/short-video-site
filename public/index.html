@@ -56,7 +56,8 @@
   #filter-close { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; }
 
   /* 縦型フィード */
-  #feed { height: var(--app-height, 100svh); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #feed { height: var(--app-height, 100svh); overflow: hidden; position: relative; }
+  #track { transition: transform .35s ease; will-change: transform; }
   #feed::-webkit-scrollbar { display: none; }
   .work { position: relative; height: var(--app-height, 100svh); scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
   .work video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -73,7 +74,7 @@
   .work .cta { display: block; text-align: center; background: #e60023; color: #fff; text-decoration: none; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 12px; transform: translateZ(0); }
   .work .cta.disabled { background: #444; color: #bbb; pointer-events: none; }
   /* 埋め込みプレイヤーの上でもスワイプできるよう左右端に透明ゾーンを置く */
-  .work .swipe-layer { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; user-select: none; }
+  .work .swipe-layer { touch-action: none; position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; user-select: none; }
   .work .swipe-layer.pass { pointer-events: none; }
   /* 右側アクションレール（いいね・保存） */
   .work .rail { position: absolute; right: 12px; bottom: calc(170px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 14px; }
@@ -81,7 +82,7 @@
   .work .rail button.on { color: #fe2c55; }
   .work .rail .rail-label { display: block; font-size: 10px; margin-top: 2px; }
   .work .hint { position: absolute; right: 14px; z-index: 3; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
-  .intro { cursor: grab; user-select: none; position: relative; height: var(--app-height, 100svh); scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
+  .intro { touch-action: none; cursor: grab; user-select: none; position: relative; height: var(--app-height, 100svh); scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
   .intro img { width: 150px; height: 150px; object-fit: cover; border-radius: 28px; }
   .intro h2 { font-size: 24px; line-height: 1.5; }
   .intro p { color: #ccc; line-height: 1.8; font-size: 15px; }
@@ -167,6 +168,18 @@ const feed = document.getElementById('feed');
 const setAppHeight = () => document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
 setAppHeight();
 window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 300));
+let pageIndex = 0;
+const track = () => document.getElementById('track');
+const pageCount = () => track() ? track().children.length : 0;
+function goTo(i, animate = true) {
+  const t = track(); if (!t) return;
+  pageIndex = Math.max(0, Math.min(i, pageCount() - 1));
+  t.style.transition = animate ? 'transform .35s ease' : 'none';
+  t.style.transform = `translateY(${-pageIndex * feed.clientHeight}px)`;
+}
+function dragStart(e, elx) { elx.setPointerCapture(e.pointerId); return e.clientY; }
+function dragMove(dy) { const t = track(); if (!t) return; t.style.transition = 'none'; t.style.transform = `translateY(${-pageIndex * feed.clientHeight + dy}px)`; }
+function dragEnd(dy) { goTo(pageIndex + (Math.abs(dy) > 60 ? (dy < 0 ? 1 : -1) : 0)); }
 const banner = document.getElementById('sample-banner');
 
 function el(tag, className, text) {
@@ -246,27 +259,20 @@ function workCard(work) {
   // 全面スワイプ層：指に追従してスクロールし、離したら最寄りの作品へ吸着
   if (work.embed_url && !work.video_url) {
     const layer = el('div', 'swipe-layer');
-    let startY = null; let startScroll = 0; let moved = false;
-    layer.addEventListener('pointerdown', (e) => {
-      startY = e.clientY; startScroll = feed.scrollTop; moved = false;
-      layer.setPointerCapture(e.pointerId);
-      feed.style.scrollSnapType = 'none';
-    });
+    let startY = null; let moved = false;
+    layer.addEventListener('pointerdown', (e) => { startY = dragStart(e, layer); moved = false; });
     layer.addEventListener('pointermove', (e) => {
       if (startY === null) return;
       const dy = e.clientY - startY;
       if (Math.abs(dy) > 6) moved = true;
-      if (moved) feed.scrollTop = startScroll - dy;
+      if (moved) dragMove(dy);
     });
     const finish = (e) => {
       if (startY === null) return;
       const dy = e.clientY - startY;
       startY = null;
-      feed.style.scrollSnapType = '';
       if (moved) {
-        const startPage = Math.round(startScroll / feed.clientHeight);
-        const page = Math.abs(dy) > 60 ? startPage + (dy < 0 ? 1 : -1) : startPage;
-        feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' });
+        dragEnd(dy);
       } else {
         // タップ：層を一時的に外してプレイヤーを直接触れるようにする
         layer.classList.add('pass');
@@ -338,8 +344,9 @@ function render() {
     (!activeMaker || w.maker === activeMaker) &&
     (!searchText || w.title.toLowerCase().includes(searchText)));
   feed.replaceChildren();
+  const tr = el('div'); tr.id = 'track'; feed.appendChild(tr);
   if (!works.length) {
-    feed.appendChild(el('div', '', '条件に合う作品がありません。検索やカテゴリを変えてみてください。')).id = 'empty';
+    const empty = el('div', '', '条件に合う作品がありません。検索やカテゴリを変えてみてください。'); empty.id = 'empty'; tr.appendChild(empty);
     return;
   }
   if (!activeCategory && !activeMaker && !searchText) {
@@ -349,33 +356,30 @@ function render() {
     intro.appendChild(el('h2', '', '探す時間を減らして、見る時間を増やす。'));
     intro.appendChild(el('p', '', '公式サンプルを縦型ショートでチェック。気になったら公式ページへ。作品は順次追加中です。'));
     intro.appendChild(el('div', 'swipe-hint', '↑ スワイプして作品を見る'));
-    let iStartY = null; let iStartScroll = 0;
-    intro.addEventListener('pointerdown', (e) => { iStartY = e.clientY; iStartScroll = feed.scrollTop; intro.setPointerCapture(e.pointerId); feed.style.scrollSnapType = 'none'; });
-    intro.addEventListener('pointermove', (e) => { if (iStartY !== null) feed.scrollTop = iStartScroll - (e.clientY - iStartY); });
-    const iFinish = () => { if (iStartY === null) return; iStartY = null; feed.style.scrollSnapType = ''; const page = Math.round(iStartScroll / feed.clientHeight) + (feed.scrollTop > iStartScroll + 60 ? 1 : 0); feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' }); };
+    let iStartY = null;
+    intro.addEventListener('pointerdown', (e) => { iStartY = dragStart(e, intro); });
+    intro.addEventListener('pointermove', (e) => { if (iStartY !== null) dragMove(e.clientY - iStartY); });
+    const iFinish = (e) => { if (iStartY === null) return; const dy = e.clientY - iStartY; iStartY = null; dragEnd(dy); };
     intro.addEventListener('pointerup', iFinish);
     intro.addEventListener('pointercancel', iFinish);
-    feed.appendChild(intro);
+    tr.appendChild(intro);
   }
   for (const work of works) {
     const card = workCard(work);
-    feed.appendChild(card);
+    tr.appendChild(card);
     observer.observe(card);
     embedObserver.observe(card);
   }
-  feed.scrollTop = 0;
+  goTo(0, false);
 }
 
 document.getElementById('home-logo').addEventListener('click', () => {
   activeCategory = ''; activeMaker = ''; searchText = '';
   const input = document.getElementById('search-input'); if (input) input.value = '';
   renderCategories(); render();
-  requestAnimationFrame(() => { feed.scrollTop = 0; });
+  requestAnimationFrame(() => goTo(0, false));
 });
-function goPage(delta) {
-  const page = Math.round(feed.scrollTop / feed.clientHeight) + delta;
-  feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' });
-}
+function goPage(delta) { goTo(pageIndex + delta); }
 document.getElementById('pc-prev').addEventListener('click', () => goPage(-1));
 document.getElementById('pc-next').addEventListener('click', () => goPage(1));
 window.addEventListener('keydown', (e) => {
