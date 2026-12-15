@@ -17,6 +17,18 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: '入力が正しくありません' }, 400); }
 
+  // Turnstile（bot判定）：シークレット設定時のみ検証する
+  if (env.TURNSTILE_SECRET) {
+    const token = body?.turnstileToken;
+    if (!token) return json({ error: 'bot判定が完了していません。少し待ってから再度お試しください' }, 400);
+    const verify = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get('cf-connecting-ip') || undefined }),
+    }).then((r) => r.json()).catch(() => null);
+    if (!verify?.success) return json({ error: 'bot判定に失敗しました。再度お試しください' }, 403);
+  }
+
   const key = await ipHash(request);
   let row = null;
   try {
