@@ -261,7 +261,8 @@ function workCard(work) {
       startY = null;
       feed.style.scrollSnapType = '';
       if (moved) {
-        const page = Math.round(feed.scrollTop / feed.clientHeight);
+        const startPage = Math.round(startScroll / feed.clientHeight);
+        const page = Math.abs(dy) > 60 ? startPage + (dy < 0 ? 1 : -1) : startPage;
         feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' });
       } else {
         // タップ：層を一時的に外してプレイヤーを直接触れるようにする
@@ -337,7 +338,7 @@ function render() {
     let iStartY = null; let iStartScroll = 0;
     intro.addEventListener('pointerdown', (e) => { iStartY = e.clientY; iStartScroll = feed.scrollTop; intro.setPointerCapture(e.pointerId); feed.style.scrollSnapType = 'none'; });
     intro.addEventListener('pointermove', (e) => { if (iStartY !== null) feed.scrollTop = iStartScroll - (e.clientY - iStartY); });
-    const iFinish = () => { if (iStartY === null) return; iStartY = null; feed.style.scrollSnapType = ''; const page = Math.round(feed.scrollTop / feed.clientHeight); feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' }); };
+    const iFinish = () => { if (iStartY === null) return; iStartY = null; feed.style.scrollSnapType = ''; const page = Math.round(iStartScroll / feed.clientHeight) + (feed.scrollTop > iStartScroll + 60 ? 1 : 0); feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' }); };
     intro.addEventListener('pointerup', iFinish);
     intro.addEventListener('pointercancel', iFinish);
     feed.appendChild(intro);
