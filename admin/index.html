@@ -96,8 +96,10 @@
 
           <label for="f-title">タイトル<span class="req">必須</span></label>
           <input type="text" id="f-title" placeholder="作品タイトル">
-          <label for="f-category">カテゴリ<span class="opt">空欄可</span></label>
-          <input type="text" id="f-category" placeholder="例: 人気 / 新作">
+          <label for="f-category">女優<span class="opt">空欄可</span></label>
+          <input type="text" id="f-category" placeholder="例: 瀬戸環奈">
+          <label for="f-maker">メーカー<span class="opt">空欄可</span></label>
+          <input type="text" id="f-maker" placeholder="例: S1 / MOODYZ">
           <label for="f-embed">公式埋め込みURL<span class="opt">動画URLとどちらか必須</span></label>
           <input type="url" id="f-embed" placeholder="https://...">
           <label for="f-video">動画URL（mp4等）<span class="opt">埋め込みURLとどちらか必須</span></label>
@@ -291,6 +293,7 @@ function formData() {
   return {
     title: $('f-title').value.trim(),
     category: $('f-category').value.trim(),
+    maker: $('f-maker').value.trim(),
     embed_url: $('f-embed').value.trim(),
     video_url: $('f-video').value.trim(),
     product_url: $('f-product').value.trim(),
@@ -308,7 +311,7 @@ function formData() {
 function resetForm() {
   editingId = null;
   $('form-title').textContent = '作品を追加';
-  for (const id of ['paste-area', 'f-title', 'f-category', 'f-embed', 'f-video', 'f-product', 'f-thumb', 'f-source']) $(id).value = '';
+  for (const id of ['paste-area', 'f-title', 'f-category', 'f-maker', 'f-embed', 'f-video', 'f-product', 'f-thumb', 'f-source']) $(id).value = '';
   $('f-sort').value = '0';
   $('f-crop-x').value = '50';
   $('f-crop-y').value = '50';
@@ -351,6 +354,7 @@ function startEdit(work) {
   $('parse-result').textContent = '';
   $('f-title').value = work.title;
   $('f-category').value = work.category || '';
+  $('f-maker').value = work.maker || '';
   $('f-embed').value = work.embed_url || '';
   $('f-video').value = work.video_url || '';
   $('f-product').value = work.product_url || '';
@@ -393,7 +397,7 @@ function renderList() {
     title.textContent = work.title;
     const sub = document.createElement('div');
     sub.className = 'sub';
-    sub.textContent = [work.category || 'カテゴリなし', `並び順 ${work.sort_order}`, `更新 ${work.updated_at || ''}`].join(' ／ ');
+    sub.textContent = [work.category || '女優なし', work.maker || 'メーカーなし', `並び順 ${work.sort_order}`, `更新 ${work.updated_at || ''}`].join(' ／ ');
     info.append(title, sub);
     row.appendChild(info);
 
