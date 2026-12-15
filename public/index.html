@@ -73,7 +73,7 @@
   .work .cta { display: block; text-align: center; background: #e60023; color: #fff; text-decoration: none; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 12px; }
   .work .cta.disabled { background: #444; color: #bbb; pointer-events: none; }
   /* 埋め込みプレイヤーの上でもスワイプできるよう左右端に透明ゾーンを置く */
-  .work .swipe-layer { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; }
+  .work .swipe-layer { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; user-select: none; }
   .work .swipe-layer.pass { pointer-events: none; }
   /* 右側アクションレール（いいね・保存） */
   .work .rail { position: absolute; right: 12px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 14px; }
@@ -81,7 +81,7 @@
   .work .rail button.on { background: #e60023; }
   .work .rail .rail-label { display: block; font-size: 10px; margin-top: 2px; }
   .work .hint { position: absolute; right: 14px; z-index: 3; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
-  .intro { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
+  .intro { cursor: grab; user-select: none; position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
   .intro img { width: 150px; height: 150px; object-fit: cover; border-radius: 28px; }
   .intro h2 { font-size: 24px; line-height: 1.5; }
   .intro p { color: #ccc; line-height: 1.8; font-size: 15px; }
@@ -334,6 +334,12 @@ function render() {
     intro.appendChild(el('h2', '', '探す時間を減らして、見る時間を増やす。'));
     intro.appendChild(el('p', '', '公式サンプルを縦型ショートでチェック。気になったら公式ページへ。'));
     intro.appendChild(el('div', 'swipe-hint', '↑ スワイプして作品を見る'));
+    let iStartY = null; let iStartScroll = 0;
+    intro.addEventListener('pointerdown', (e) => { iStartY = e.clientY; iStartScroll = feed.scrollTop; intro.setPointerCapture(e.pointerId); feed.style.scrollSnapType = 'none'; });
+    intro.addEventListener('pointermove', (e) => { if (iStartY !== null) feed.scrollTop = iStartScroll - (e.clientY - iStartY); });
+    const iFinish = () => { if (iStartY === null) return; iStartY = null; feed.style.scrollSnapType = ''; const page = Math.round(feed.scrollTop / feed.clientHeight); feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' }); };
+    intro.addEventListener('pointerup', iFinish);
+    intro.addEventListener('pointercancel', iFinish);
     feed.appendChild(intro);
   }
   for (const work of works) {
