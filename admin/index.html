@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>タテヌキ 管理画面</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif; background: #f4f4f6; color: #1a1a1a; }
+  button { font: inherit; cursor: pointer; }
+  input, textarea, select { font: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  header h1 { font-size: 22px; }
+  header .spacer { flex: 1; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  .card h2 { font-size: 17px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; font-weight: 700; color: #444; margin: 14px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+  .req { color: #c00; font-size: 12px; margin-left: 6px; }
+  .opt { color: #888; font-size: 12px; font-weight: 400; margin-left: 6px; }
+  input[type="text"], input[type="url"], input[type="password"], input[type="number"], textarea {
+    width: 100%; padding: 12px; border: 1px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  #paste-area { min-height: 120px; font-size: 16px; border: 2px dashed #e60023; background: #fff7f8; }
+  #parse-result { margin-top: 10px; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.6; background: #eef4ff; color: #123; }
+  #parse-result.bad { background: #ffecec; color: #711; }
+  #parse-result:empty { display: none; }
+  .btn { border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 700; background: #e60023; color: #fff; }
+  .btn.sub { background: #eee; color: #222; border: 1px solid #ccc; }
+  .btn.small { padding: 8px 12px; font-size: 13px; }
+  .btn.danger { background: #fff; color: #c00; border: 1px solid #e0a0a0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid { display: grid; grid-template-columns: 1fr 300px; gap: 22px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  /* 縦型プレビュー */
+  .phone { width: 270px; aspect-ratio: 9 / 16; background: #000; border-radius: 22px; overflow: hidden; position: relative; margin: 0 auto; }
+  .phone video, .phone iframe, .phone img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .phone video, .phone img { object-fit: cover; }
+  .phone .empty-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 13px; padding: 20px; text-align: center; line-height: 1.7; }
+  .phone .preview-title { position: absolute; left: 12px; right: 12px; bottom: 14px; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 1px 6px #000; z-index: 2; }
+  input[type="range"] { width: 100%; }
+  .slider-row { display: grid; grid-template-columns: 86px 1fr 44px; gap: 10px; align-items: center; margin-top: 8px; font-size: 13px; }
+  /* 一覧 */
+  .work-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; flex-wrap: wrap; }
+  .work-row:last-child { border-bottom: 0; }
+  .work-row .info { flex: 1; min-width: 200px; }
+  .work-row .title { font-weight: 700; font-size: 15px; }
+  .work-row .sub { color: #777; font-size: 12px; margin-top: 3px; }
+  .badge { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; }
+  .badge.pub { background: #e2f5e4; color: #176b25; }
+  .badge.draft { background: #eee; color: #666; }
+  #message { border-radius: 10px; padding: 12px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; display: none; }
+  #message.ok { display: block; background: #e2f5e4; color: #14551e; }
+  #message.err { display: block; background: #ffecec; color: #711; }
+  #login-card { max-width: 420px; margin: 12vh auto 0; }
+  .note { color: #666; font-size: 13px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ログイン（未ログイン時はこれだけ表示） -->
+  <section class="card" id="login-card" hidden>
+    <h2>タテヌキ 管理画面</h2>
+    <label for="login-password">パスワード</label>
+    <input type="password" id="login-password" autocomplete="current-password">
+    <div style="height:14px"></div>
+    <button class="btn" id="login-btn" type="button" style="width:100%">ログイン</button>
+    <p class="note" style="margin-top:12px">管理者だけが使えます。作品一覧や編集画面はログイン後に表示されます。</p>
+  </section>
+
+  <!-- 管理画面本体 -->
+  <div id="admin-main" hidden>
+    <header>
+      <h1>タテヌキ 管理画面</h1>
+      <div class="spacer"></div>
+      <a href="https://tatenuki.pages.dev/" target="_blank" rel="noopener">視聴者画面を見る</a>
+      <button class="btn sub small" id="logout-btn" type="button">ログアウト</button>
+    </header>
+
+    <div id="message" role="status"></div>
+
+    <section class="card">
+      <h2 id="form-title">作品を追加</h2>
+      <div class="grid">
+        <div>
+          <label for="paste-area">リンクを貼る（ここに貼るだけで自動入力）</label>
+          <textarea id="paste-area" placeholder="FANZA等の商品URL／アフィリエイトリンク／公式埋め込みコード（iframe）／mp4直リンク&#10;どれを貼っても自動で判定して下の欄に入れます"></textarea>
+          <div id="parse-result"></div>
+
+          <label for="f-title">タイトル<span class="req">必須</span></label>
+          <input type="text" id="f-title" placeholder="作品タイトル">
+          <label for="f-category">カテゴリ<span class="opt">空欄可</span></label>
+          <input type="text" id="f-category" placeholder="例: 人気 / 新作">
+          <label for="f-embed">公式埋め込みURL<span class="opt">動画URLとどちらか必須</span></label>
+          <input type="url" id="f-embed" placeholder="https://...">
+          <label for="f-video">動画URL（mp4等）<span class="opt">埋め込みURLとどちらか必須</span></label>
+          <input type="url" id="f-video" placeholder="https://.../movie.mp4">
+          <label for="f-product">商品リンク（アフィリエイト）<span class="opt">空欄可</span></label>
+          <input type="url" id="f-product" placeholder="https://...">
+          <label for="f-thumb">サムネイルURL<span class="opt">空欄可</span></label>
+          <input type="url" id="f-thumb" placeholder="https://.../thumb.jpg">
+          <label for="f-source">作品ID<span class="opt">自動入力・空欄可</span></label>
+          <input type="text" id="f-source" placeholder="cidなど">
+          <label for="f-sort">並び順<span class="opt">小さいほど先</span></label>
+          <input type="number" id="f-sort" value="0">
+          <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:#1a1a1a">
+            <input type="checkbox" id="f-published" style="width:20px;height:20px"> 公開する
+          </label>
+          <div class="row" style="margin-top:18px">
+            <button class="btn" id="save-btn" type="button">保存する</button>
+            <button class="btn sub" id="reset-btn" type="button">入力を空にする</button>
+          </div>
+        </div>
+
+        <div>
+          <label>縦型プレビュー</label>
+          <div class="phone" id="preview">
+            <div class="empty-note">リンクを貼ると<br>ここに表示されます</div>
+            <div class="preview-title" id="preview-title"></div>
+          </div>
+          <div class="slider-row">
+            <span>左右の位置</span>
+            <input type="range" id="f-crop-x" min="0" max="100" value="50">
+            <span id="crop-x-val">50%</span>
+          </div>
+          <div class="slider-row">
+            <span>上下の位置</span>
+            <input type="range" id="f-crop-y" min="0" max="100" value="50">
+            <span id="crop-y-val">50%</span>
+          </div>
+          <p class="note" style="margin-top:10px">横動画を縦に切り抜く位置です。スライダーを動かすとプレビューにすぐ反映されます（埋め込みiframeには効きません）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>作品一覧</h2>
+      <div id="work-list"><p class="note">読み込み中…</p></div>
+    </section>
+  </div>
+</div>
+
+<script src="/assets/link-parser.js"></script>
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+let editingId = null;
+let works = [];
+
+function showMessage(text, ok) {
+  const m = $('message');
+  m.textContent = text;
+  m.className = ok ? 'ok' : 'err';
+  if (ok) setTimeout(() => { m.className = ''; m.textContent = ''; }, 4000);
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `エラー（${res.status}）`);
+  return data;
+}
+
+/* ---------- ログイン ---------- */
+async function checkLogin() {
+  try {
+    const data = await api('/api/admin/works');
+    works = data.works;
+    $('login-card').hidden = true;
+    $('admin-main').hidden = false;
+    renderList();
+  } catch (e) {
+    $('admin-main').hidden = true;
+    $('login-card').hidden = false;
+  }
+}
+
+$('login-btn').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ password: $('login-password').value }),
+    });
+    $('login-password').value = '';
+    await checkLogin();
+  } catch (e) {
+    alert(e.message);
+  }
+});
+$('login-password').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('login-btn').click();
+});
+$('logout-btn').addEventListener('click', async () => {
+  await api('/api/admin/logout', { method: 'POST', body: '{}' }).catch(() => {});
+  works = [];
+  $('admin-main').hidden = true;
+  $('login-card').hidden = false;
+});
+
+/* ---------- リンク貼り付け自動判定 ---------- */
+$('paste-area').addEventListener('input', () => {
+  const result = window.LinkParser.parsePastedLink($('paste-area').value);
+  const box = $('parse-result');
+  if (result.type === 'empty') { box.textContent = ''; box.className = ''; return; }
+  box.className = result.type === 'invalid' ? 'bad' : '';
+  box.textContent = `判定: ${result.label} — ${result.message}`;
+  if (result.embedUrl) $('f-embed').value = result.embedUrl;
+  if (result.videoUrl) $('f-video').value = result.videoUrl;
+  if (result.productUrl) $('f-product').value = result.productUrl;
+  if (result.sourceId) $('f-source').value = result.sourceId;
+  updatePreview();
+});
+
+/* ---------- プレビュー ---------- */
+function updatePreview() {
+  const preview = $('preview');
+  preview.querySelectorAll('video, iframe, img, .empty-note').forEach((n) => n.remove());
+  const httpsOnly = (v) => (/^https:\/\//i.test(v.trim()) ? v.trim() : '');
+  const videoUrl = httpsOnly($('f-video').value);
+  const embedUrl = httpsOnly($('f-embed').value);
+  const thumbUrl = httpsOnly($('f-thumb').value);
+  const pos = `${$('f-crop-x').value}% ${$('f-crop-y').value}%`;
+  $('crop-x-val').textContent = `${$('f-crop-x').value}%`;
+  $('crop-y-val').textContent = `${$('f-crop-y').value}%`;
+
+  if (thumbUrl) {
+    const img = document.createElement('img');
+    img.src = thumbUrl; img.alt = ''; img.style.objectPosition = pos;
+    preview.prepend(img);
+  }
+  if (videoUrl) {
+    const video = document.createElement('video');
+    video.src = videoUrl;
+    video.muted = true; video.loop = true; video.playsInline = true; video.autoplay = true;
+    video.style.objectPosition = pos;
+    preview.appendChild(video);
+    video.play().catch(() => {});
+  } else if (embedUrl) {
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    preview.appendChild(iframe);
+  } else if (!thumbUrl) {
+    const note = document.createElement('div');
+    note.className = 'empty-note';
+    note.textContent = 'リンクを貼るとここに表示されます';
+    preview.prepend(note);
+  }
+  $('preview-title').textContent = $('f-title').value.trim();
+}
+
+for (const id of ['f-title', 'f-embed', 'f-video', 'f-thumb', 'f-crop-x', 'f-crop-y']) {
+  $(id).addEventListener('input', updatePreview);
+}
+
+/* ---------- 保存・編集 ---------- */
+function formData() {
+  return {
+    title: $('f-title').value.trim(),
+    category: $('f-category').value.trim(),
+    embed_url: $('f-embed').value.trim(),
+    video_url: $('f-video').value.trim(),
+    product_url: $('f-product').value.trim(),
+    thumbnail_url: $('f-thumb').value.trim(),
+    source_id: $('f-source').value.trim(),
+    crop_x: Number($('f-crop-x').value),
+    crop_y: Number($('f-crop-y').value),
+    sort_order: Number($('f-sort').value || 0),
+    is_published: $('f-published').checked ? 1 : 0,
+  };
+}
+
+function resetForm() {
+  editingId = null;
+  $('form-title').textContent = '作品を追加';
+  for (const id of ['paste-area', 'f-title', 'f-category', 'f-embed', 'f-video', 'f-product', 'f-thumb', 'f-source']) $(id).value = '';
+  $('f-sort').value = '0';
+  $('f-crop-x').value = '50';
+  $('f-crop-y').value = '50';
+  $('f-published').checked = false;
+  $('parse-result').textContent = '';
+  updatePreview();
+}
+$('reset-btn').addEventListener('click', resetForm);
+
+$('save-btn').addEventListener('click', async () => {
+  const data = formData();
+  if (!data.title) { showMessage('タイトルを入力してください', false); return; }
+  if (!data.embed_url && !data.video_url) {
+    showMessage('公式埋め込みURLか動画URLのどちらかが必要です。上の貼り付け欄にリンクを貼ってください', false);
+    return;
+  }
+  try {
+    if (editingId) {
+      await api(`/api/admin/works/${editingId}`, { method: 'PUT', body: JSON.stringify(data) });
+      showMessage('更新しました。視聴者画面にもすぐ反映されます', true);
+    } else {
+      await api('/api/admin/works', { method: 'POST', body: JSON.stringify(data) });
+      showMessage(data.is_published ? '追加して公開しました' : '追加しました（非公開）', true);
+    }
+    resetForm();
+    const fresh = await api('/api/admin/works');
+    works = fresh.works;
+    renderList();
+  } catch (e) {
+    showMessage(e.message, false);
+  }
+});
+
+function startEdit(work) {
+  editingId = work.id;
+  $('form-title').textContent = `編集中: ${work.title}`;
+  $('paste-area').value = '';
+  $('parse-result').textContent = '';
+  $('f-title').value = work.title;
+  $('f-category').value = work.category || '';
+  $('f-embed').value = work.embed_url || '';
+  $('f-video').value = work.video_url || '';
+  $('f-product').value = work.product_url || '';
+  $('f-thumb').value = work.thumbnail_url || '';
+  $('f-source').value = work.source_id || '';
+  $('f-sort').value = work.sort_order ?? 0;
+  $('f-crop-x').value = work.crop_x ?? 50;
+  $('f-crop-y').value = work.crop_y ?? 50;
+  $('f-published').checked = work.is_published === 1;
+  updatePreview();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- 一覧 ---------- */
+function renderList() {
+  const list = $('work-list');
+  list.replaceChildren();
+  if (!works.length) {
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = 'まだ作品がありません。上の貼り付け欄にリンクを貼って追加してください。';
+    list.appendChild(p);
+    return;
+  }
+  works.forEach((work, index) => {
+    const row = document.createElement('div');
+    row.className = 'work-row';
+
+    const badge = document.createElement('span');
+    badge.className = `badge ${work.is_published ? 'pub' : 'draft'}`;
+    badge.textContent = work.is_published ? '公開中' : '非公開';
+    row.appendChild(badge);
+
+    const info = document.createElement('div');
+    info.className = 'info';
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = work.title;
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.textContent = [work.category || 'カテゴリなし', `並び順 ${work.sort_order}`, `更新 ${work.updated_at || ''}`].join(' ／ ');
+    info.append(title, sub);
+    row.appendChild(info);
+
+    const makeBtn = (label, className, handler) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `btn small ${className}`;
+      b.textContent = label;
+      b.addEventListener('click', handler);
+      return b;
+    };
+
+    row.appendChild(makeBtn(work.is_published ? '非公開にする' : '公開する', 'sub', async () => {
+      try {
+        await api(`/api/admin/works/${work.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ is_published: work.is_published ? 0 : 1 }),
+        });
+        works = (await api('/api/admin/works')).works;
+        renderList();
+      } catch (e) { showMessage(e.message, false); }
+    }));
+    row.appendChild(makeBtn('↑', 'sub', () => moveWork(index, -1)));
+    row.appendChild(makeBtn('↓', 'sub', () => moveWork(index, 1)));
+    row.appendChild(makeBtn('編集', 'sub', () => startEdit(work)));
+    row.appendChild(makeBtn('削除', 'danger', async () => {
+      if (!confirm(`「${work.title}」を削除しますか？`)) return;
+      try {
+        await api(`/api/admin/works/${work.id}`, { method: 'DELETE' });
+        if (editingId === work.id) resetForm();
+        works = (await api('/api/admin/works')).works;
+        renderList();
+        showMessage('削除しました', true);
+      } catch (e) { showMessage(e.message, false); }
+    }));
+    list.appendChild(row);
+  });
+}
+
+async function moveWork(index, delta) {
+  const other = works[index + delta];
+  if (!other) return;
+  const current = works[index];
+  try {
+    // 並び順の値を入れ替える（同値のときは位置で差をつける）
+    let a = current.sort_order;
+    let b = other.sort_order;
+    if (a === b) { a = index + delta; b = index; }
+    await api(`/api/admin/works/${current.id}`, { method: 'PATCH', body: JSON.stringify({ sort_order: b }) });
+    await api(`/api/admin/works/${other.id}`, { method: 'PATCH', body: JSON.stringify({ sort_order: a }) });
+    works = (await api('/api/admin/works')).works;
+    renderList();
+  } catch (e) { showMessage(e.message, false); }
+}
+
+checkLogin();
+updatePreview();
+</script>
+</body>
+</html>
