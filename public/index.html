@@ -376,11 +376,19 @@ document.getElementById('gate-leave').addEventListener('click', () => {
 const aboutPanel = document.getElementById('about-panel');
 document.getElementById('about-open').addEventListener('click', () => { aboutPanel.hidden = false; });
 document.getElementById('about-close').addEventListener('click', () => { aboutPanel.hidden = true; });
+// バックドロップ：パネルの背景（本文の外側）をタップしたら閉じる
+aboutPanel.addEventListener('click', (e) => { if (e.target === aboutPanel) aboutPanel.hidden = true; });
 
 // 検索・カテゴリ
 const panel = document.getElementById('filter-panel');
 document.getElementById('filter-open').addEventListener('click', () => { panel.hidden = false; });
 document.getElementById('filter-close').addEventListener('click', () => { panel.hidden = true; });
+// クリックアウトサイド：検索パネルの外側をタップしたら閉じる
+document.addEventListener('click', (e) => {
+  if (panel.hidden) return;
+  if (panel.contains(e.target) || e.target.id === 'filter-open') return;
+  panel.hidden = true;
+});
 document.getElementById('search-input').addEventListener('input', (e) => {
   searchText = e.target.value.trim().toLowerCase();
   render();
