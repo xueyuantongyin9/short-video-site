@@ -47,7 +47,7 @@
   #filter-close { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; }
 
   /* 縦型フィード */
-  #feed { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  #feed { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   #feed::-webkit-scrollbar { display: none; }
   .work { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; }
   .work video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -63,6 +63,15 @@
   .work .category { color: #ddd; font-size: 13px; margin-bottom: 12px; }
   .work .cta { display: block; text-align: center; background: #e60023; color: #fff; text-decoration: none; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 12px; }
   .work .cta.disabled { background: #444; color: #bbb; pointer-events: none; }
+  /* 埋め込みプレイヤーの上でもスワイプできるよう左右端に透明ゾーンを置く */
+  .work .swipe-zone { position: absolute; top: 0; bottom: 0; width: 22%; z-index: 1; touch-action: pan-y; }
+  .work .swipe-zone.left { left: 0; }
+  .work .swipe-zone.right { right: 0; }
+  /* 右側アクションレール（いいね・保存） */
+  .work .rail { position: absolute; right: 12px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 14px; }
+  .work .rail button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(20,20,20,.55); color: #fff; font-size: 22px; backdrop-filter: blur(4px); cursor: pointer; }
+  .work .rail button.on { background: #e60023; }
+  .work .rail .rail-label { display: block; font-size: 10px; margin-top: 2px; }
   .work .hint { position: absolute; right: 14px; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
   #empty { height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: #ccc; line-height: 1.8; }
 
@@ -145,6 +154,10 @@ function el(tag, className, text) {
   return node;
 }
 
+const liked = new Set(JSON.parse(localStorage.getItem('tatenuki_liked') || '[]'));
+const saved = new Set(JSON.parse(localStorage.getItem('tatenuki_saved') || '[]'));
+function storeSet(name, set) { try { localStorage.setItem(name, JSON.stringify([...set])); } catch {} }
+
 function workCard(work) {
   const section = el('section', 'work');
 
@@ -206,6 +219,32 @@ function workCard(work) {
     meta.appendChild(el('span', 'cta disabled', work.is_sample ? 'サンプルのためリンクなし' : '公式リンク準備中'));
   }
   section.appendChild(meta);
+
+  // スワイプゾーン（埋め込みの上でも縦スワイプが効くように）
+  if (work.embed_url && !work.video_url) {
+    section.appendChild(el('div', 'swipe-zone left'));
+    section.appendChild(el('div', 'swipe-zone right'));
+  }
+
+  // アクションレール：いいね・保存（ブラウザ内に保存）
+  const key = work.source_id || work.title;
+  const rail = el('div', 'rail');
+  const likeBtn = el('button', '', '♥');
+  likeBtn.type = 'button';
+  likeBtn.setAttribute('aria-label', 'いいね');
+  const saveBtn = el('button', '', '🔖');
+  saveBtn.type = 'button';
+  saveBtn.setAttribute('aria-label', '保存');
+  const syncRail = () => {
+    likeBtn.classList.toggle('on', liked.has(key));
+    saveBtn.classList.toggle('on', saved.has(key));
+  };
+  likeBtn.addEventListener('click', () => { liked.has(key) ? liked.delete(key) : liked.add(key); storeSet('tatenuki_liked', liked); syncRail(); });
+  saveBtn.addEventListener('click', () => { saved.has(key) ? saved.delete(key) : saved.add(key); storeSet('tatenuki_saved', saved); syncRail(); });
+  syncRail();
+  rail.appendChild(likeBtn);
+  rail.appendChild(saveBtn);
+  section.appendChild(rail);
   return section;
 }
 
