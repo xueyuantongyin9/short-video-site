@@ -64,15 +64,20 @@
   .work .cta { display: block; text-align: center; background: #e60023; color: #fff; text-decoration: none; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 12px; }
   .work .cta.disabled { background: #444; color: #bbb; pointer-events: none; }
   /* 埋め込みプレイヤーの上でもスワイプできるよう左右端に透明ゾーンを置く */
-  .work .swipe-zone { position: absolute; top: 0; bottom: 0; width: 22%; z-index: 1; touch-action: pan-y; }
-  .work .swipe-zone.left { left: 0; }
-  .work .swipe-zone.right { right: 0; }
+  .work .swipe-layer { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; }
+  .work .swipe-layer.pass { pointer-events: none; }
   /* 右側アクションレール（いいね・保存） */
   .work .rail { position: absolute; right: 12px; bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; gap: 14px; }
   .work .rail button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(20,20,20,.55); color: #fff; font-size: 22px; backdrop-filter: blur(4px); cursor: pointer; }
   .work .rail button.on { background: #e60023; }
   .work .rail .rail-label { display: block; font-size: 10px; margin-top: 2px; }
-  .work .hint { position: absolute; right: 14px; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
+  .work .hint { position: absolute; right: 14px; z-index: 3; top: calc(64px + env(safe-area-inset-top)); z-index: 2; background: rgba(0,0,0,.5); border-radius: 999px; padding: 6px 10px; font-size: 12px; color: #eee; }
+  .intro { position: relative; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; text-align: center; background: radial-gradient(120% 90% at 50% 0%, #123a6b 0%, #000 70%); }
+  .intro img { width: 150px; height: 150px; object-fit: cover; border-radius: 28px; }
+  .intro h2 { font-size: 24px; line-height: 1.5; }
+  .intro p { color: #ccc; line-height: 1.8; font-size: 15px; }
+  .intro .swipe-hint { color: #fff; font-weight: 800; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   #empty { height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 28px; text-align: center; color: #ccc; line-height: 1.8; }
 
   /* サイトについて */
@@ -82,7 +87,7 @@
   #about-panel img { width: 160px; height: 160px; object-fit: cover; border-radius: 20px; display: block; margin: 0 auto 16px; }
   #about-panel h2 { color: #fff; font-size: 20px; margin: 22px 0 8px; }
   #about-panel a { color: #6db3f2; }
-  #about-close { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; margin-top: 26px; }
+  #about-close { position: sticky; top: 0; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #e60023; color: #fff; font-size: 15px; font-weight: 800; margin-bottom: 18px; z-index: 2; }
 </style>
 </head>
 <body>
@@ -115,6 +120,7 @@
 
 <section id="about-panel" hidden aria-label="サイトについて">
   <div class="about-inner">
+    <button id="about-close" type="button">閉じる</button>
     <img src="/logo.webp" alt="タテヌキ">
     <h2>タテヌキについて</h2>
     <p>タテヌキは、AV探しにかかる時間を減らすための作品発見サービスです。膨大な作品の中から好みに合う1本を見つけるまでの手間を、公式サンプルの縦型ショート動画で短くします。スクロールするだけで作品の雰囲気を次々チェックでき、気になった作品は公式ページへのリンクから詳細を確認できます。探す時間を減らして、見る時間を増やす。それがタテヌキの目的です。</p>
@@ -126,7 +132,6 @@
     <p>当サイトは、年齢確認の状態などをブラウザ内に保存する場合があります。個人を特定する情報の入力を求めることはありません。</p>
     <h2>お問い合わせ</h2>
     <p>掲載内容に関するお問い合わせは、X（<a href="https://x.com/tatenuki_jp" target="_blank" rel="noopener">@tatenuki_jp</a>）までお願いします。</p>
-    <button id="about-close" type="button">閉じる</button>
   </div>
 </section>
 
@@ -220,10 +225,30 @@ function workCard(work) {
   }
   section.appendChild(meta);
 
-  // スワイプゾーン（埋め込みの上でも縦スワイプが効くように）
+  // 全面スワイプ層：どこを触っても縦ドラッグで次/前へ。タップならプレイヤーに通す
   if (work.embed_url && !work.video_url) {
-    section.appendChild(el('div', 'swipe-zone left'));
-    section.appendChild(el('div', 'swipe-zone right'));
+    const layer = el('div', 'swipe-layer');
+    let startY = null; let startX = null; let moved = false;
+    layer.addEventListener('pointerdown', (e) => { startY = e.clientY; startX = e.clientX; moved = false; });
+    layer.addEventListener('pointermove', (e) => {
+      if (startY === null) return;
+      if (Math.abs(e.clientY - startY) > 12) moved = true;
+    });
+    layer.addEventListener('pointerup', (e) => {
+      if (startY === null) return;
+      const dy = e.clientY - startY;
+      startY = null;
+      if (moved && Math.abs(dy) > 40) {
+        const dir = dy < 0 ? 1 : -1;
+        feed.scrollBy({ top: dir * feed.clientHeight, behavior: 'smooth' });
+      } else if (!moved) {
+        // タップ：層を一時的に外してプレイヤーを直接触れるようにする
+        layer.classList.add('pass');
+        setTimeout(() => layer.classList.remove('pass'), 4000);
+      }
+    });
+    layer.addEventListener('pointercancel', () => { startY = null; });
+    section.appendChild(layer);
   }
 
   // アクションレール：いいね・保存（ブラウザ内に保存）
@@ -269,6 +294,15 @@ function render() {
   if (!works.length) {
     feed.appendChild(el('div', '', '条件に合う作品がありません。検索やカテゴリを変えてみてください。')).id = 'empty';
     return;
+  }
+  if (!activeCategory && !searchText) {
+    const intro = el('section', 'intro');
+    const logo = el('img'); logo.src = '/logo.webp'; logo.alt = 'タテヌキ';
+    intro.appendChild(logo);
+    intro.appendChild(el('h2', '', '探す時間を減らして、見る時間を増やす。'));
+    intro.appendChild(el('p', '', '公式サンプルを縦型ショートでチェック。気になったら公式ページへ。'));
+    intro.appendChild(el('div', 'swipe-hint', '↑ スワイプして作品を見る'));
+    feed.appendChild(intro);
   }
   for (const work of works) {
     const card = workCard(work);
