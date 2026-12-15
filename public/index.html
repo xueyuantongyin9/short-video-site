@@ -344,7 +344,7 @@ function render() {
     const logo = el('img'); logo.src = '/logo.webp'; logo.alt = 'タテヌキ';
     intro.appendChild(logo);
     intro.appendChild(el('h2', '', '探す時間を減らして、見る時間を増やす。'));
-    intro.appendChild(el('p', '', '公式サンプルを縦型ショートでチェック。気になったら公式ページへ。'));
+    intro.appendChild(el('p', '', '公式サンプルを縦型ショートでチェック。気になったら公式ページへ。作品は順次追加中です。'));
     intro.appendChild(el('div', 'swipe-hint', '↑ スワイプして作品を見る'));
     let iStartY = null; let iStartScroll = 0;
     intro.addEventListener('pointerdown', (e) => { iStartY = e.clientY; iStartScroll = feed.scrollTop; intro.setPointerCapture(e.pointerId); feed.style.scrollSnapType = 'none'; });
