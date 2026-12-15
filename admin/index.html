@@ -37,7 +37,8 @@
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
   /* 縦型プレビュー */
   .phone { width: 270px; aspect-ratio: 9 / 16; background: #000; border-radius: 22px; overflow: hidden; position: relative; margin: 0 auto; }
-  .phone video, .phone iframe, .phone img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .phone video, .phone img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .phone iframe { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
   .phone video, .phone img { object-fit: cover; }
   .phone .empty-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 13px; padding: 20px; text-align: center; line-height: 1.7; }
   .phone .preview-title { position: absolute; left: 12px; right: 12px; bottom: 14px; color: #fff; font-size: 14px; font-weight: 700; text-shadow: 0 1px 6px #000; z-index: 2; }
@@ -132,7 +133,7 @@
             <input type="range" id="f-crop-y" min="0" max="100" value="50">
             <span id="crop-y-val">50%</span>
           </div>
-          <p class="note" style="margin-top:10px">横動画を縦に切り抜く位置です。スライダーを動かすとプレビューにすぐ反映されます（埋め込みiframeには効きません）。</p>
+          <p class="note" style="margin-top:10px">横動画（mp4直リンク）を縦に切り抜く位置です。公式埋め込みiframeは規約配慮のため切り抜かず16:9全面表示になります。</p>
         </div>
       </div>
     </section>
@@ -222,7 +223,6 @@ $('paste-area').addEventListener('input', () => {
 /* ---------- プレビュー ---------- */
 function updatePreview() {
   const preview = $('preview');
-  preview.querySelectorAll('video, iframe, img, .empty-note').forEach((n) => n.remove());
   const httpsOnly = (v) => (/^https:\/\//i.test(v.trim()) ? v.trim() : '');
   const videoUrl = httpsOnly($('f-video').value);
   const embedUrl = httpsOnly($('f-embed').value);
@@ -230,6 +230,14 @@ function updatePreview() {
   const pos = `${$('f-crop-x').value}% ${$('f-crop-y').value}%`;
   $('crop-x-val').textContent = `${$('f-crop-x').value}%`;
   $('crop-y-val').textContent = `${$('f-crop-y').value}%`;
+
+  // 同じ埋め込みなら作り直さない（スライダー操作で再読み込みしない）
+  const existing = preview.querySelector('iframe');
+  if (!videoUrl && embedUrl && existing && existing.dataset.src === embedUrl) {
+    $('preview-title').textContent = $('f-title').value.trim();
+    return;
+  }
+  preview.querySelectorAll('video, iframe, img, .empty-note').forEach((n) => n.remove());
 
   if (thumbUrl) {
     const img = document.createElement('img');
@@ -246,6 +254,7 @@ function updatePreview() {
   } else if (embedUrl) {
     const iframe = document.createElement('iframe');
     iframe.src = embedUrl;
+    iframe.dataset.src = embedUrl;
     iframe.allow = 'autoplay; fullscreen; picture-in-picture';
     iframe.allowFullscreen = true;
     preview.appendChild(iframe);
