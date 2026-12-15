@@ -134,6 +134,13 @@
             <span id="crop-y-val">50%</span>
           </div>
           <p class="note" style="margin-top:10px">横動画（mp4直リンク）を縦に切り抜く位置です。公式埋め込みiframeは規約配慮のため切り抜かず16:9全面表示になります。</p>
+          <div class="slider-row">
+            <span>開始（秒）</span>
+            <input type="number" id="f-start-sec" min="0" step="0.5" value="0" style="width:90px">
+            <span>終了（秒）</span>
+            <input type="number" id="f-end-sec" min="0" step="0.5" value="0" style="width:90px">
+          </div>
+          <p class="note">再生する時間の範囲です（mp4直リンクのみ。公式埋め込みには効きません）。終了0で最後まで。この範囲を繰り返し再生します。</p>
         </div>
       </div>
     </section>
@@ -249,6 +256,12 @@ function updatePreview() {
     video.src = videoUrl;
     video.muted = true; video.loop = true; video.playsInline = true; video.autoplay = true;
     video.style.objectPosition = pos;
+    const startSec = Math.max(0, Number($('f-start-sec').value) || 0);
+    const endSec = Math.max(0, Number($('f-end-sec').value) || 0);
+    video.addEventListener('loadedmetadata', () => { video.currentTime = startSec; });
+    video.addEventListener('timeupdate', () => {
+      if (endSec > startSec && video.currentTime >= endSec) video.currentTime = startSec;
+    });
     preview.appendChild(video);
     video.play().catch(() => {});
   } else if (embedUrl) {
@@ -267,7 +280,7 @@ function updatePreview() {
   $('preview-title').textContent = $('f-title').value.trim();
 }
 
-for (const id of ['f-title', 'f-embed', 'f-video', 'f-thumb', 'f-crop-x', 'f-crop-y']) {
+for (const id of ['f-title', 'f-embed', 'f-video', 'f-thumb', 'f-crop-x', 'f-crop-y', 'f-start-sec', 'f-end-sec']) {
   $(id).addEventListener('input', updatePreview);
 }
 
@@ -283,6 +296,8 @@ function formData() {
     source_id: $('f-source').value.trim(),
     crop_x: Number($('f-crop-x').value),
     crop_y: Number($('f-crop-y').value),
+    start_sec: Number($('f-start-sec').value) || 0,
+    end_sec: Number($('f-end-sec').value) || 0,
     sort_order: Number($('f-sort').value || 0),
     is_published: $('f-published').checked ? 1 : 0,
   };
@@ -295,6 +310,8 @@ function resetForm() {
   $('f-sort').value = '0';
   $('f-crop-x').value = '50';
   $('f-crop-y').value = '50';
+  $('f-start-sec').value = '0';
+  $('f-end-sec').value = '0';
   $('f-published').checked = false;
   $('parse-result').textContent = '';
   updatePreview();
@@ -340,6 +357,8 @@ function startEdit(work) {
   $('f-sort').value = work.sort_order ?? 0;
   $('f-crop-x').value = work.crop_x ?? 50;
   $('f-crop-y').value = work.crop_y ?? 50;
+  $('f-start-sec').value = work.start_sec ?? 0;
+  $('f-end-sec').value = work.end_sec ?? 0;
   $('f-published').checked = work.is_published === 1;
   updatePreview();
   window.scrollTo({ top: 0, behavior: 'smooth' });
