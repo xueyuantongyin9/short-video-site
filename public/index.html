@@ -278,18 +278,18 @@ function workCard(work) {
   // アクションレール：いいね・保存（ブラウザ内に保存）
   const key = work.source_id || work.title;
   const rail = el('div', 'rail');
-  const likeBtn = el('button', '', '♥');
+  const likeBtn = el('button'); likeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
   likeBtn.type = 'button';
   likeBtn.setAttribute('aria-label', 'いいね');
-  const saveBtn = el('button', '', '🔖');
-  const shareBtn = el('button', '', '↗');
+  const saveBtn = el('button'); saveBtn.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>';
+  const shareBtn = el('button'); shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M13 5.5V3l8 7-8 7v-2.5c-5 0-8.5 1.6-11 5 1-6 4.5-11 11-14z"/></svg>';
   shareBtn.type = 'button';
   shareBtn.setAttribute('aria-label', '共有');
   shareBtn.addEventListener('click', async () => {
     const url = work.product_url || location.href;
     try {
       if (navigator.share) await navigator.share({ title: work.title, url });
-      else { await navigator.clipboard.writeText(url); shareBtn.textContent = '✓'; setTimeout(() => { shareBtn.textContent = '↗'; }, 1500); }
+      else { await navigator.clipboard.writeText(url); shareBtn.textContent = '✓'; setTimeout(() => { shareBtn.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M13 5.5V3l8 7-8 7v-2.5c-5 0-8.5 1.6-11 5 1-6 4.5-11 11-14z"/></svg>'; }, 1500); }
     } catch {}
   });
   saveBtn.type = 'button';
