@@ -41,9 +41,10 @@
   #filter-panel { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: rgba(18,18,18,.97); padding: calc(16px + env(safe-area-inset-top)) 16px 18px; }
   #filter-panel[hidden] { display: none; }
   #search-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #444; background: #222; color: #fff; font-size: 16px; margin-bottom: 14px; }
-  #category-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  #category-list button { border: 1px solid #555; background: #222; color: #eee; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
-  #category-list button.active { background: #e60023; border-color: #e60023; color: #fff; font-weight: 700; }
+  .filter-label { color:#aaa; font-size:12px; margin: 4px 0 8px; }
+  #category-list, #maker-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  #category-list button, #maker-list button { border: 1px solid #555; background: #222; color: #eee; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+  #category-list button.active, #maker-list button.active { background: #e60023; border-color: #e60023; color: #fff; font-weight: 700; }
   #filter-close { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: #333; color: #fff; font-size: 15px; }
 
   /* 縦型フィード */
@@ -112,7 +113,10 @@
 
 <section id="filter-panel" hidden aria-label="検索とカテゴリ">
   <input id="search-input" type="search" placeholder="タイトルで探す" autocomplete="off">
+  <div class="filter-label">女優</div>
   <div id="category-list"></div>
+  <div class="filter-label">メーカー</div>
+  <div id="maker-list"></div>
   <button id="filter-close" type="button">閉じる</button>
 </section>
 
@@ -146,6 +150,7 @@ const SAMPLE_WORKS = [
 
 let allWorks = [];
 let activeCategory = '';
+let activeMaker = '';
 let searchText = '';
 let soundOn = false;
 
@@ -213,7 +218,8 @@ function workCard(work) {
   meta.appendChild(el('span', 'pr', 'PR'));
   if (work.is_sample) meta.appendChild(el('span', 'sample-tag', 'SAMPLE'));
   meta.appendChild(el('h2', '', work.title));
-  if (work.category) meta.appendChild(el('div', 'category', work.category));
+  const sub = [work.category, work.maker].filter(Boolean).join(' ／ ');
+  if (sub) meta.appendChild(el('div', 'category', sub));
   if (work.product_url) {
     const cta = el('a', 'cta', '公式ページで見る');
     cta.href = work.product_url;
@@ -297,13 +303,14 @@ const observer = new IntersectionObserver((entries) => {
 function render() {
   const works = allWorks.filter((w) =>
     (!activeCategory || w.category === activeCategory) &&
+    (!activeMaker || w.maker === activeMaker) &&
     (!searchText || w.title.toLowerCase().includes(searchText)));
   feed.replaceChildren();
   if (!works.length) {
     feed.appendChild(el('div', '', '条件に合う作品がありません。検索やカテゴリを変えてみてください。')).id = 'empty';
     return;
   }
-  if (!activeCategory && !searchText) {
+  if (!activeCategory && !activeMaker && !searchText) {
     const intro = el('section', 'intro');
     const logo = el('img'); logo.src = '/logo.webp'; logo.alt = 'タテヌキ';
     intro.appendChild(logo);
@@ -329,6 +336,15 @@ function renderCategories() {
     btn.type = 'button';
     btn.addEventListener('click', () => { activeCategory = name; renderCategories(); render(); });
     list.appendChild(btn);
+  }
+  const makerList = document.getElementById('maker-list');
+  const makers = [...new Set(allWorks.map((w) => w.maker).filter(Boolean))];
+  makerList.replaceChildren();
+  for (const name of ['', ...makers]) {
+    const btn = el('button', name === activeMaker ? 'active' : '', name || 'すべて');
+    btn.type = 'button';
+    btn.addEventListener('click', () => { activeMaker = name; renderCategories(); render(); });
+    makerList.appendChild(btn);
   }
 }
 
