@@ -164,6 +164,14 @@ function workCard(work) {
     video.playsInline = true;
     video.preload = 'metadata';
     video.style.objectPosition = `${work.crop_x ?? 50}% ${work.crop_y ?? 50}%`;
+    const startSec = Math.max(0, Number(work.start_sec) || 0);
+    const endSec = Math.max(0, Number(work.end_sec) || 0);
+    if (startSec > 0 || endSec > startSec) {
+      video.addEventListener('loadedmetadata', () => { video.currentTime = startSec; });
+      video.addEventListener('timeupdate', () => {
+        if (endSec > startSec && video.currentTime >= endSec) video.currentTime = startSec;
+      });
+    }
     video.addEventListener('click', () => {
       soundOn = !soundOn;
       document.querySelectorAll('#feed video').forEach((v) => { v.muted = !soundOn; });
