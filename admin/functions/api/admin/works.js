@@ -22,10 +22,10 @@ export async function onRequestPost({ request, env }) {
     return json({ error: e.message }, 400);
   }
   const result = await env.DB.prepare(
-    `INSERT INTO works (title, category, source_id, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, start_sec, end_sec, sort_order, is_published)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO works (title, category, maker, source_id, embed_url, video_url, product_url, thumbnail_url, crop_x, crop_y, start_sec, end_sec, sort_order, is_published)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
-    work.title, work.category, work.source_id, work.embed_url, work.video_url,
+    work.title, work.category, work.maker, work.source_id, work.embed_url, work.video_url,
     work.product_url, work.thumbnail_url, work.crop_x, work.crop_y, work.start_sec, work.end_sec, work.sort_order, work.is_published,
   ).run();
   const row = await env.DB.prepare(`SELECT ${WORK_COLUMNS} FROM works WHERE id = ?`)
