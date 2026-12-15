@@ -225,29 +225,37 @@ function workCard(work) {
   }
   section.appendChild(meta);
 
-  // 全面スワイプ層：どこを触っても縦ドラッグで次/前へ。タップならプレイヤーに通す
+  // 全面スワイプ層：指に追従してスクロールし、離したら最寄りの作品へ吸着
   if (work.embed_url && !work.video_url) {
     const layer = el('div', 'swipe-layer');
-    let startY = null; let startX = null; let moved = false;
-    layer.addEventListener('pointerdown', (e) => { startY = e.clientY; startX = e.clientX; moved = false; });
+    let startY = null; let startScroll = 0; let moved = false;
+    layer.addEventListener('pointerdown', (e) => {
+      startY = e.clientY; startScroll = feed.scrollTop; moved = false;
+      layer.setPointerCapture(e.pointerId);
+      feed.style.scrollSnapType = 'none';
+    });
     layer.addEventListener('pointermove', (e) => {
       if (startY === null) return;
-      if (Math.abs(e.clientY - startY) > 12) moved = true;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 6) moved = true;
+      if (moved) feed.scrollTop = startScroll - dy;
     });
-    layer.addEventListener('pointerup', (e) => {
+    const finish = (e) => {
       if (startY === null) return;
       const dy = e.clientY - startY;
       startY = null;
-      if (moved && Math.abs(dy) > 40) {
-        const dir = dy < 0 ? 1 : -1;
-        feed.scrollBy({ top: dir * feed.clientHeight, behavior: 'smooth' });
-      } else if (!moved) {
+      feed.style.scrollSnapType = '';
+      if (moved) {
+        const page = Math.round(feed.scrollTop / feed.clientHeight);
+        feed.scrollTo({ top: page * feed.clientHeight, behavior: 'smooth' });
+      } else {
         // タップ：層を一時的に外してプレイヤーを直接触れるようにする
         layer.classList.add('pass');
         setTimeout(() => layer.classList.remove('pass'), 4000);
       }
-    });
-    layer.addEventListener('pointercancel', () => { startY = null; });
+    };
+    layer.addEventListener('pointerup', finish);
+    layer.addEventListener('pointercancel', finish);
     section.appendChild(layer);
   }
 
